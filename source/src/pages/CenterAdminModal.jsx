@@ -1,0 +1,326 @@
+import * as React from "react";
+import { Modal, Btn, Input } from "../ui/primitives";
+import { THEME } from "../ui/constants";
+import { confirmDialog } from "../ui/dialogs";
+import { useMembers, addMember, updateMember, removeMember, memberGroupsMap, changeSlug, SLUG_RE, centerState } from "../data";
+import { createStaffAccount, errorText } from "../backend";
+import { SUBSCRIPTION_NOTE, SUPPORT_WHATSAPP } from "../config";
+
+export const boardUrl = (slug) => `${location.origin}${location.pathname}#/b/${slug}`;
+export const fmtDate = (t) =>
+  t ? new Date(t).toLocaleDateString(`ar-SA-u-ca-gregory-nu-latn`, { year: `numeric`, month: `long`, day: `numeric` }) : `—`;
+
+const label = { fontSize: 13, fontWeight: 700, color: THEME.textMid, display: `block`, marginBottom: 6 };
+const box = {
+  background: THEME.subtleBg,
+  border: `1px solid ${THEME.borderCol}`,
+  borderRadius: 12,
+  padding: 14,
+  marginBottom: 14,
+};
+const chip = (on) => ({
+  padding: `6px 12px`,
+  borderRadius: 20,
+  border: `1.5px solid ${on ? THEME.green : THEME.borderCol}`,
+  background: on ? THEME.greenPale : `#fff`,
+  color: on ? THEME.green : THEME.textMid,
+  fontFamily: `Cairo,sans-serif`,
+  fontSize: 12,
+  fontWeight: 700,
+  cursor: `pointer`,
+});
+
+function GroupPicker({ groups, value, onChange }) {
+  if (!groups.length)
+    return <div style={{ fontSize: 12, color: THEME.textLight }}>{`لا توجد حلقات بعد — أضيفي طالبات بحلقاتهن أولاً`}</div>;
+  return (
+    <div style={{ display: `flex`, flexWrap: `wrap`, gap: 6 }}>
+      {groups.map((g) => {
+        const on = value.includes(g);
+        return (
+          <button key={g} type={`button`} style={chip(on)} onClick={() => onChange(on ? value.filter((x) => x !== g) : [...value, g])}>
+            {on ? `✓ ` : ``}
+            {g}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function MembersTab({ cid, user, existingGroups, toast }) {
+  const members = useMembers(cid, true);
+  const [form, setForm] = React.useState({ name: ``, email: ``, password: ``, role: `teacher`, groups: [] });
+  const [busy, setBusy] = React.useState(false);
+  const [err, setErr] = React.useState(``);
+  const [editing, setEditing] = React.useState(null);
+  const [editGroups, setEditGroups] = React.useState([]);
+  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+
+  const allGroups = React.useMemo(() => {
+    const s = new Set(existingGroups);
+    for (const m of Object.values(members || {})) for (const g of Object.values(m.groups || {})) s.add(g);
+    return [...s];
+  }, [existingGroups, members]);
+
+  const submit = async () => {
+    setErr(``);
+    if (!form.name.trim() || !form.email.trim() || form.password.length < 6)
+      return setErr(`أكملي الاسم والبريد وكلمة مرور من 6 أحرف على الأقل`);
+    if (form.role === `teacher` && !form.groups.length) return setErr(`اختاري حلقة واحدة على الأقل للمعلمة`);
+    setBusy(true);
+    try {
+      const uid = await createStaffAccount(form.email.trim(), form.password);
+      await addMember(cid, uid, {
+        role: form.role,
+        name: form.name.trim(),
+        email: form.email.trim().toLowerCase(),
+        groupNames: form.groups,
+      });
+      toast(`✅ تم إنشاء حساب ${form.name.trim()}`);
+      setForm({ name: ``, email: ``, password: ``, role: `teacher`, groups: [] });
+    } catch (e) {
+      setErr(errorText(e));
+    }
+    setBusy(false);
+  };
+
+  const remove = async (uid, m) => {
+    if (!(await confirmDialog(`حذف «${m.name}» من المركز؟\nلن تتمكن من الدخول بعد الآن.`, { okText: `حذف` }))) return;
+    try {
+      await removeMember(cid, uid);
+      toast(`🗑️ تم حذف ${m.name}`);
+    } catch (e) {
+      toast(`⚠️ ${errorText(e)}`, `error`);
+    }
+  };
+
+  const saveGroups = async (uid) => {
+    try {
+      await updateMember(cid, uid, { groups: memberGroupsMap(editGroups) });
+      setEditing(null);
+      toast(`✅ تم تحديث الحلقات`);
+    } catch (e) {
+      toast(`⚠️ ${errorText(e)}`, `error`);
+    }
+  };
+
+  const list = Object.entries(members || {}).sort((a, b) => (a[1].role === `manager` ? -1 : 1) - (b[1].role === `manager` ? -1 : 1));
+
+  return (
+    <div>
+      <div style={{ fontSize: 12.5, color: THEME.textMid, marginBottom: 14, lineHeight: 1.8 }}>
+        {`المعلمة ترى طالبات حلقاتها فقط وتمنحهن النجوم، والمديرة ترى كل الحلقات والتقارير والإعدادات. تدخل كل واحدة ببريدها وكلمة مرورها من صفحة الدخول نفسها.`}
+      </div>
+      {members === null ? (
+        <div style={{ fontSize: 13, color: THEME.textLight, padding: 10 }}>{`جاري التحميل...`}</div>
+      ) : (
+        list.map(([uid, m]) => (
+          <div key={uid} style={box}>
+            <div style={{ display: `flex`, alignItems: `center`, gap: 10, justifyContent: `space-between`, flexWrap: `wrap` }}>
+              <div>
+                <div style={{ fontWeight: 800, fontSize: 14, color: THEME.textDark }}>
+                  {m.role === `manager` ? `👑 ` : `👩‍🏫 `}
+                  {m.name}
+                  {uid === user.uid && <span style={{ fontSize: 11, color: THEME.textLight }}>{` (أنتِ)`}</span>}
+                </div>
+                <div style={{ fontSize: 12, color: THEME.textLight, direction: `ltr`, textAlign: `right` }}>{m.email}</div>
+              </div>
+              {uid !== user.uid && (
+                <div style={{ display: `flex`, gap: 6 }}>
+                  {m.role === `teacher` && editing !== uid && (
+                    <Btn
+                      variant={`ghost`}
+                      style={{ fontSize: 12, padding: `6px 12px` }}
+                      onClick={() => {
+                        setEditing(uid);
+                        setEditGroups(Object.values(m.groups || {}));
+                      }}
+                    >{`✏️ الحلقات`}</Btn>
+                  )}
+                  <Btn variant={`danger`} style={{ fontSize: 12, padding: `6px 12px` }} onClick={() => remove(uid, m)}>{`حذف`}</Btn>
+                </div>
+              )}
+            </div>
+            {m.role === `teacher` &&
+              (editing === uid ? (
+                <div style={{ marginTop: 10 }}>
+                  <GroupPicker groups={allGroups} value={editGroups} onChange={setEditGroups} />
+                  <div style={{ display: `flex`, gap: 8, marginTop: 10 }}>
+                    <Btn onClick={() => saveGroups(uid)} disabled={!editGroups.length} style={{ fontSize: 12, padding: `7px 14px` }}>{`حفظ`}</Btn>
+                    <Btn variant={`ghost`} onClick={() => setEditing(null)} style={{ fontSize: 12, padding: `7px 14px` }}>{`إلغاء`}</Btn>
+                  </div>
+                </div>
+              ) : (
+                <div style={{ display: `flex`, flexWrap: `wrap`, gap: 5, marginTop: 8 }}>
+                  {Object.values(m.groups || {}).map((g) => (
+                    <span key={g} style={{ ...chip(true), cursor: `default`, padding: `3px 10px`, fontSize: 11 }}>{g}</span>
+                  ))}
+                </div>
+              ))}
+          </div>
+        ))
+      )}
+
+      <div style={{ ...box, background: `#fff`, marginTop: 20 }}>
+        <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 12, color: THEME.textDark }}>{`➕ إضافة حساب`}</div>
+        <div style={{ display: `flex`, gap: 6, marginBottom: 12 }}>
+          {[
+            [`teacher`, `👩‍🏫 معلمة`],
+            [`manager`, `👑 مديرة`],
+          ].map(([k, t]) => (
+            <button key={k} type={`button`} style={{ ...chip(form.role === k), flex: 1 }} onClick={() => set(`role`, k)}>{t}</button>
+          ))}
+        </div>
+        <div style={{ marginBottom: 10 }}>
+          <label style={label}>{`الاسم`}</label>
+          <Input value={form.name} onChange={(e) => set(`name`, e.target.value)} placeholder={`مثال: أ. مريم`} />
+        </div>
+        <div style={{ marginBottom: 10 }}>
+          <label style={label}>{`البريد الإلكتروني`}</label>
+          <Input value={form.email} onChange={(e) => set(`email`, e.target.value)} type={`email`} dir={`ltr`} autoComplete={`off`} />
+        </div>
+        <div style={{ marginBottom: 10 }}>
+          <label style={label}>{`كلمة المرور`}</label>
+          <Input value={form.password} onChange={(e) => set(`password`, e.target.value)} placeholder={`6 أحرف على الأقل`} dir={`ltr`} autoComplete={`new-password`} />
+          <div style={{ fontSize: 11, color: THEME.textLight, marginTop: 4 }}>{`أرسليها للمعلمة، وتقدر تغيّرها لاحقاً من «نسيت كلمة المرور»`}</div>
+        </div>
+        {form.role === `teacher` && (
+          <div style={{ marginBottom: 12 }}>
+            <label style={label}>{`حلقات المعلمة`}</label>
+            <GroupPicker groups={allGroups} value={form.groups} onChange={(v) => set(`groups`, v)} />
+          </div>
+        )}
+        {err && <div style={{ color: THEME.danger, fontSize: 12.5, fontWeight: 600, marginBottom: 10 }}>{err}</div>}
+        <Btn onClick={submit} disabled={busy} style={{ width: `100%`, justifyContent: `center` }}>
+          {busy ? `جاري الإنشاء...` : `إنشاء الحساب`}
+        </Btn>
+      </div>
+    </div>
+  );
+}
+
+function LinkTab({ cid, info, isManager, toast }) {
+  const slug = info?.slug;
+  const url = slug ? boardUrl(slug) : ``;
+  const [newSlug, setNewSlug] = React.useState(slug || ``);
+  const [err, setErr] = React.useState(``);
+  const [busy, setBusy] = React.useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast(`📋 تم نسخ الرابط`);
+    } catch {
+      toast(`انسخي الرابط يدوياً`, `error`);
+    }
+  };
+  const save = async () => {
+    const s = newSlug.trim().toLowerCase();
+    setErr(``);
+    if (!SLUG_RE.test(s)) return setErr(`استخدمي أحرفاً إنجليزية صغيرة وأرقاماً وشرطة (-) فقط، من 3 إلى 30 حرفاً`);
+    if (s === slug) return;
+    if (!(await confirmDialog(`تغيير الرابط سيوقف الرابط القديم، ويجب تحديثه في أي شاشة تعرض اللوحة. متابعة؟`, { okText: `تغيير`, danger: false })))
+      return;
+    setBusy(true);
+    try {
+      await changeSlug(cid, slug, s);
+      toast(`✅ تم تغيير الرابط`);
+    } catch (e) {
+      setErr(e.message === `slug-taken` ? `هذا الرابط مستخدم — اختاري اسماً آخر` : errorText(e));
+    }
+    setBusy(false);
+  };
+  return (
+    <div>
+      <div style={{ fontSize: 12.5, color: THEME.textMid, marginBottom: 14, lineHeight: 1.8 }}>
+        {`هذا رابط عرض لوحة النجوم — للقراءة فقط، بدون تسجيل دخول. اعرضيه على شاشة المركز أو أرسليه للأمهات.`}
+      </div>
+      <div style={{ ...box, direction: `ltr`, textAlign: `left`, fontSize: 13, fontWeight: 700, color: THEME.green, wordBreak: `break-all` }}>{url}</div>
+      <div style={{ display: `flex`, gap: 8, marginBottom: 24 }}>
+        <Btn onClick={copy} style={{ flex: 1, justifyContent: `center` }}>{`📋 نسخ الرابط`}</Btn>
+        <Btn variant={`ghost`} onClick={() => window.open(url, `_blank`)} style={{ flex: 1, justifyContent: `center` }}>{`↗️ فتح اللوحة`}</Btn>
+      </div>
+      {isManager && (
+        <div style={box}>
+          <label style={label}>{`تغيير اسم الرابط`}</label>
+          <Input value={newSlug} onChange={(e) => setNewSlug(e.target.value.toLowerCase())} dir={`ltr`} placeholder={`alnoor-center`} />
+          {err && <div style={{ color: THEME.danger, fontSize: 12, fontWeight: 600, marginTop: 6 }}>{err}</div>}
+          <Btn variant={`ghost`} onClick={save} disabled={busy} style={{ marginTop: 10 }}>{busy ? `...` : `حفظ الرابط`}</Btn>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function SubscriptionInfo({ info }) {
+  const st = centerState(info);
+  const statusText = info?.status === `suspended` ? `موقوف` : info?.status === `trial` ? `فترة تجريبية` : `مفعّل`;
+  const wa = SUPPORT_WHATSAPP
+    ? `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(`السلام عليكم، أرغب بتفعيل اشتراك لوحة النجوم لـ «${info?.name || ``}» (الرابط: ${info?.slug || ``})`)}`
+    : null;
+  return (
+    <div>
+      <div style={box}>
+        {[
+          [`المركز`, info?.name],
+          [`الحالة`, st.ok ? statusText : info?.status === `suspended` ? `موقوف` : `منتهي`],
+          [st.ok ? `ينتهي في` : `انتهى في`, fmtDate(info?.expiresAt)],
+          st.ok && [`المتبقي`, `${st.daysLeft} يوم`],
+        ]
+          .filter(Boolean)
+          .map(([k, v]) => (
+            <div key={k} style={{ display: `flex`, justifyContent: `space-between`, padding: `6px 0`, fontSize: 13, borderBottom: `1px dashed ${THEME.borderCol}` }}>
+              <span style={{ color: THEME.textLight }}>{k}</span>
+              <span style={{ fontWeight: 800, color: THEME.textDark }}>{v}</span>
+            </div>
+          ))}
+      </div>
+      <div style={{ fontSize: 13, color: THEME.textMid, lineHeight: 1.9, marginBottom: 14 }}>{SUBSCRIPTION_NOTE}</div>
+      {wa && (
+        <Btn onClick={() => window.open(wa, `_blank`)} style={{ width: `100%`, justifyContent: `center` }}>{`💬 تواصل عبر واتساب`}</Btn>
+      )}
+    </div>
+  );
+}
+
+export function CenterAdminModal({ tab, onTab, onClose, cid, info, user, isManager, existingGroups, toast }) {
+  const tabs = isManager
+    ? [
+        [`members`, `👩‍🏫 المعلمات`],
+        [`link`, `🔗 رابط اللوحة`],
+        [`subscription`, `💳 الاشتراك`],
+      ]
+    : [[`link`, `🔗 رابط اللوحة`]];
+  return (
+    <Modal open={!!tab} onClose={onClose} title={`إدارة المركز`} wide>
+      {tabs.length > 1 && (
+        <div style={{ display: `flex`, gap: 5, marginBottom: 20, background: THEME.subtleBg, borderRadius: 11, padding: 4 }}>
+          {tabs.map(([k, t]) => (
+            <button
+              key={k}
+              onClick={() => onTab(k)}
+              style={{
+                flex: 1,
+                padding: `8px 4px`,
+                borderRadius: 8,
+                border: `none`,
+                cursor: `pointer`,
+                fontFamily: `Cairo,sans-serif`,
+                fontWeight: 700,
+                fontSize: 12,
+                background: tab === k ? THEME.cardBg : `transparent`,
+                color: tab === k ? THEME.textDark : THEME.textLight,
+                boxShadow: tab === k ? `0 1px 4px rgba(0,0,0,0.08)` : `none`,
+              }}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      )}
+      {tab === `members` && isManager && <MembersTab cid={cid} user={user} existingGroups={existingGroups} toast={toast} />}
+      {tab === `link` && <LinkTab cid={cid} info={info} isManager={isManager} toast={toast} />}
+      {tab === `subscription` && isManager && <SubscriptionInfo info={info} />}
+    </Modal>
+  );
+}

@@ -1,0 +1,26 @@
+{
+  "name": "quran-stars",
+  "version": "2.0.0",
+  "description": "لوحة النجوم — تطبيق تحفيز طالبات حلقات القرآن لعدة مراكز",
+  "scripts": {
+    "dev": "vite",
+    "mock": "vite --mode mock",
+    "build": "vite build",
+    "build:mock": "vite build --mode mock --outDir dist-mock",
+    "preview": "vite preview",
+    "rules": "node rules/build-rules.mjs",
+    "test:rules": "node rules/build-rules.mjs && node rules/test-rules.mjs"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "targaryen": "^3.1.0",
+    "vite": "^8.4.1"
+  },
+  "private": true,
+  "type": "module"
+}

@@ -1,0 +1,87 @@
+{
+  "rules": {
+    ".read": "(auth != null && root.child('admins/' + auth.uid).val() === true)",
+    ".write": "(auth != null && root.child('admins/' + auth.uid).val() === true)",
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "userCenters": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && ( (!data.exists() && newData.isString() && newData.parent().parent().child('centers/' + newData.val() + '/members/' + $uid).exists() && (   (auth.uid === $uid && (auth != null && !root.child('centersInfo/' + newData.val()).exists() && newData.parent().parent().child('centersInfo/' + newData.val() + '/ownerUid').val() === auth.uid))   || ((auth != null && root.child('centers/' + newData.val() + '/members/' + auth.uid + '/role').val() === 'manager') && (root.child('centersInfo/' + newData.val() + '/expiresAt').val() > now && root.child('centersInfo/' + newData.val() + '/status').val() !== 'suspended')) )) || (data.exists() && !newData.exists() && auth.uid !== $uid && (auth != null && root.child('centers/' + data.val() + '/members/' + auth.uid + '/role').val() === 'manager')) )"
+      }
+    },
+    "slugs": {
+      "$slug": {
+        ".read": true,
+        ".validate": "newData.isString() && $slug.matches(/^[a-z0-9][a-z0-9-]{2,29}$/)",
+        ".write": "auth != null && ( (!data.exists() && ((auth != null && !root.child('centersInfo/' + newData.val()).exists() && newData.parent().parent().child('centersInfo/' + newData.val() + '/ownerUid').val() === auth.uid) || (auth != null && root.child('centers/' + newData.val() + '/members/' + auth.uid + '/role').val() === 'manager'))) || (data.exists() && !newData.exists() && (auth != null && root.child('centers/' + data.val() + '/members/' + auth.uid + '/role').val() === 'manager')) )"
+      }
+    },
+    "centersInfo": {
+      "$cid": {
+        ".read": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid).exists())",
+        ".write": "auth != null && !data.exists() && newData.child('ownerUid').val() === auth.uid && newData.child('status').val() === 'trial' && newData.child('expiresAt').val() > now && newData.child('expiresAt').val() <= now + 691200000 && newData.parent().parent().child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager' && !root.child('userCenters/' + auth.uid).exists()",
+        ".validate": "newData.hasChildren(['name', 'slug', 'ownerUid', 'status', 'expiresAt', 'createdAt'])",
+        "slug": {
+          ".write": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager')",
+          ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9][a-z0-9-]{2,29}$/)"
+        }
+      }
+    },
+    "centers": {
+      "$cid": {
+        "members": {
+          ".read": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager')",
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "((auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager') && (root.child('centersInfo/' + $cid + '/expiresAt').val() > now && root.child('centersInfo/' + $cid + '/status').val() !== 'suspended') && $uid !== auth.uid) || (!data.exists() && auth != null && $uid === auth.uid && newData.child('role').val() === 'manager' && (auth != null && !root.child('centersInfo/' + $cid).exists() && newData.parent().parent().parent().parent().child('centersInfo/' + $cid + '/ownerUid').val() === auth.uid))",
+            ".validate": "!newData.exists() || (newData.hasChildren(['role', 'name', 'email']) && (newData.child('role').val() === 'manager' || newData.child('role').val() === 'teacher'))"
+          }
+        },
+        "settings": {
+          ".read": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid).exists())",
+          ".write": "((auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager') && (root.child('centersInfo/' + $cid + '/expiresAt').val() > now && root.child('centersInfo/' + $cid + '/status').val() !== 'suspended')) || (auth != null && !root.child('centersInfo/' + $cid).exists() && newData.parent().parent().parent().child('centersInfo/' + $cid + '/ownerUid').val() === auth.uid)"
+        },
+        "seasons": {
+          ".read": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager')",
+          ".write": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager') && (root.child('centersInfo/' + $cid + '/expiresAt').val() > now && root.child('centersInfo/' + $cid + '/status').val() !== 'suspended')"
+        },
+        "students": {
+          ".read": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager')",
+          "$g": {
+            ".read": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager') || (auth != null && (root.child('centers/' + $cid + '/members/' + auth.uid + '/groups/' + $g).exists()))",
+            ".write": "((auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager') || (auth != null && (root.child('centers/' + $cid + '/members/' + auth.uid + '/groups/' + $g).exists()))) && (root.child('centersInfo/' + $cid + '/expiresAt').val() > now && root.child('centersInfo/' + $cid + '/status').val() !== 'suspended')"
+          }
+        },
+        "achievements": {
+          ".read": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager')",
+          "$g": {
+            ".read": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager') || (auth != null && (root.child('centers/' + $cid + '/members/' + auth.uid + '/groups/' + $g).exists()))",
+            ".write": "((auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager') || (auth != null && (root.child('centers/' + $cid + '/members/' + auth.uid + '/groups/' + $g).exists()))) && (root.child('centersInfo/' + $cid + '/expiresAt').val() > now && root.child('centersInfo/' + $cid + '/status').val() !== 'suspended')"
+          }
+        }
+      }
+    },
+    "public": {
+      "$cid": {
+        ".read": "(root.child('centersInfo/' + $cid + '/expiresAt').val() > now && root.child('centersInfo/' + $cid + '/status').val() !== 'suspended')",
+        "settings": {
+          ".write": "((auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager') && (root.child('centersInfo/' + $cid + '/expiresAt').val() > now && root.child('centersInfo/' + $cid + '/status').val() !== 'suspended')) || (auth != null && !root.child('centersInfo/' + $cid).exists() && newData.parent().parent().parent().child('centersInfo/' + $cid + '/ownerUid').val() === auth.uid)"
+        },
+        "students": {
+          "$g": {
+            ".write": "((auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager') || (auth != null && (root.child('centers/' + $cid + '/members/' + auth.uid + '/groups/' + $g).exists()))) && (root.child('centersInfo/' + $cid + '/expiresAt').val() > now && root.child('centersInfo/' + $cid + '/status').val() !== 'suspended')"
+          }
+        },
+        "achievements": {
+          "$g": {
+            ".write": "((auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager') || (auth != null && (root.child('centers/' + $cid + '/members/' + auth.uid + '/groups/' + $g).exists()))) && (root.child('centersInfo/' + $cid + '/expiresAt').val() > now && root.child('centersInfo/' + $cid + '/status').val() !== 'suspended')"
+          }
+        }
+      }
+    }
+  }
+}

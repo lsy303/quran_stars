@@ -1,0 +1,103 @@
+import * as React from "react";
+import { onAuth, signOut, dbListen } from "./backend";
+import { loadSession, centerState } from "./data";
+import { DialogHost } from "./ui/dialogs";
+import { Login } from "./pages/Login";
+import { Signup, creating } from "./pages/Signup";
+import { CenterApp } from "./pages/CenterApp";
+import { Board } from "./pages/Board";
+import { Admin } from "./pages/Admin";
+import { Expired } from "./pages/Expired";
+import { LoadingScreen } from "./pages/LoadingScreen";
+
+// المسارات: #/ التطبيق · #/signup تسجيل مركز · #/b/{slug} لوحة العرض · #/admin لوحة المالكة
+function parseHash() {
+  const h = location.hash.replace(/^#\/?/, ``);
+  const [a, b] = h.split(`/`);
+  if (a === `b` && b) return { name: `board`, slug: decodeURIComponent(b).toLowerCase() };
+  if (a === `signup`) return { name: `signup` };
+  if (a === `admin`) return { name: `admin` };
+  return { name: `home` };
+}
+function useRoute() {
+  const [r, setR] = React.useState(parseHash);
+  React.useEffect(() => {
+    const f = () => setR(parseHash());
+    window.addEventListener(`hashchange`, f);
+    return () => window.removeEventListener(`hashchange`, f);
+  }, []);
+  return r;
+}
+
+// متابعة حية لبيانات الاشتراك وصلاحيات المستخدمة (تتحدث فور تفعيل المالكة للمركز أو تغيير الحلقات)
+function useLive(path, initial) {
+  const [v, setV] = React.useState(initial);
+  React.useEffect(() => {
+    setV(initial);
+    if (!path) return;
+    return dbListen(path, setV, () => {});
+  }, [path]);
+  return v;
+}
+
+function Main() {
+  const route = useRoute();
+  const [user, setUser] = React.useState(undefined);
+  const [session, setSession] = React.useState(null);
+  const [tick, setTick] = React.useState(0);
+
+  React.useEffect(() => onAuth(setUser), []);
+  React.useEffect(() => {
+    setSession(null);
+    if (!user) return;
+    let alive = true;
+    loadSession(user.uid)
+      .then((s) => alive && setSession(s))
+      .catch((e) => {
+        console.error(e);
+        alive && setSession({ cid: null, isAdmin: false, error: true });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [user?.uid, tick]);
+
+  const cid = session?.cid;
+  const info = useLive(cid ? `centersInfo/${cid}` : null, session?.info);
+  const member = useLive(cid && user ? `centers/${cid}/members/${user.uid}` : null, session?.member);
+
+  const logout = async () => {
+    await signOut();
+    location.hash = `#/`;
+  };
+
+  if (route.name === `board`) return <Board slug={route.slug} />;
+  if (creating.current) return <Signup user={null} onDone={() => setTick((t) => t + 1)} />;
+  if (user === undefined) return <LoadingScreen />;
+  if (!user) return route.name === `signup` ? <Signup user={null} onDone={() => setTick((t) => t + 1)} /> : <Login />;
+  if (!session) return <LoadingScreen />;
+
+  if (route.name === `admin`) {
+    if (session.isAdmin) return <Admin onSignOut={logout} />;
+    location.hash = `#/`;
+    return <LoadingScreen />;
+  }
+  if (!cid || !member) {
+    if (session.isAdmin && !cid) return <Admin onSignOut={logout} />;
+    return <Signup user={user} onDone={() => setTick((t) => t + 1)} />;
+  }
+  if (route.name === `signup`) location.hash = `#/`;
+
+  if (!centerState(info).ok) return <Expired info={info} isManager={member.role === `manager`} onSignOut={logout} />;
+
+  return <CenterApp key={cid} cid={cid} member={member} info={info} user={user} isAdmin={session.isAdmin} onSignOut={logout} />;
+}
+
+export default function App() {
+  return (
+    <>
+      <Main />
+      <DialogHost />
+    </>
+  );
+}
