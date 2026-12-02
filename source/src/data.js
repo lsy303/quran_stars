@@ -14,6 +14,7 @@ import * as React from "react";
 import { dbGet, dbListen, dbUpdate, dbSet, newKey } from "./backend";
 import { DEFAULT_SETTINGS, DEFAULT_LEVELS, DEFAULT_CATEGORIES } from "./ui/constants";
 import { TRIAL_DAYS } from "./config";
+import { genderDefaults } from "./theme";
 
 const DAY = 86400000;
 
@@ -105,11 +106,11 @@ export function centerState(info) {
 }
 
 // ===== إنشاء مركز جديد (فترة تجريبية) =====
-export async function createCenter({ uid, email, centerName, managerName, phone, slug }) {
+export async function createCenter({ uid, email, centerName, managerName, phone, slug, gender = `girls` }) {
   if (await dbGet(`slugs/${slug}`)) throw new Error(`slug-taken`);
   const cid = newKey(`centers`);
   const now = Date.now();
-  const settings = normalizeSettings({ centerName, centerSubtitle: `لوحة النجوم` });
+  const settings = genderDefaults(normalizeSettings({ centerName, centerSubtitle: `لوحة النجوم` }), gender);
   const updates = {
     [`centersInfo/${cid}`]: {
       name: centerName,
@@ -118,6 +119,7 @@ export async function createCenter({ uid, email, centerName, managerName, phone,
       ownerName: managerName,
       ownerEmail: email,
       phone: phone || ``,
+      gender,
       status: `trial`,
       createdAt: now,
       expiresAt: now + TRIAL_DAYS * DAY,

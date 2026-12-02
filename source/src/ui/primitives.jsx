@@ -13,7 +13,7 @@ export function Toast({ msg, show, type = `success` }) {
         background:
           type === `error`
             ? `linear-gradient(135deg,#C62A4E,#E5484D)`
-            : `linear-gradient(135deg,#2B2130,#4A3A47)`,
+            : `linear-gradient(135deg,var(--ink),#4A3A47)`,
         color: `#fff`,
         padding: `13px 26px`,
         borderRadius: 16,
@@ -143,7 +143,7 @@ export function Btn({ children, onClick, variant = `primary`, style = {}, disabl
       boxShadow: `0 4px 12px ${THEME.primary}35`,
     },
     pink: {
-      background: `linear-gradient(135deg,${THEME.pink},#FF7AB0)`,
+      background: `linear-gradient(135deg,${THEME.pink},var(--primary-mid))`,
       color: `#fff`,
       boxShadow: `0 4px 12px ${THEME.pink}35`,
     },

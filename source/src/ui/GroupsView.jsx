@@ -4,8 +4,8 @@ import { LevelBadge, SectionTitle } from "./primitives";
 
 export function GroupsView({ students, levels }) {
   let n = [...new Set(students.map((e) => e.group))];
-  let r = [`#FFEAF2`, `#FFF8DB`, `#EAF7FE`, `#E6F9EF`, `#F3ECFF`, `#FFF1E6`, `#E8FBF8`, `#FFF0F6`];
-  let i = [`#FF4F93`, `#E09A00`, `#1BA7E0`, `#1DB370`, `#8E5CF0`, `#FF8A3D`, `#14B8A6`, `#E0357A`];
+  let r = [`#FFEAF2`, `#FFF8DB`, `#EAF7FE`, `#E6F9EF`, `#F3ECFF`, `#FFF1E6`, `#E8FBF8`, `#E7F1FE`];
+  let i = [`#FF4F93`, `#E09A00`, `#1BA7E0`, `#1DB370`, `#8E5CF0`, `#FF8A3D`, `#14B8A6`, `#1E7BE8`];
   if (!n.length) {
     return (
       <div

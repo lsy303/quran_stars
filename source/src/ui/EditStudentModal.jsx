@@ -5,7 +5,7 @@ import { Btn, Input, Modal } from "./primitives";
 export function EditStudentModal({ open, onClose, student, onSave, existingGroups }) {
   let [a, setA] = React.useState(``);
   let [s, setS] = React.useState(``);
-  let [u, setU] = React.useState(`🌺`);
+  let [u, setU] = React.useState(AVATARS[0]);
   React.useEffect(() => {
     if (open && student) {
       setA(student.name);

@@ -5,13 +5,13 @@ import { Btn, Input, Modal } from "./primitives";
 export function AddStudentModal({ open, onClose, onSave, existingGroups, allowNewGroup = true }) {
   let [i, setI] = React.useState(``);
   let [o, setO] = React.useState(``);
-  let [c, setC] = React.useState(`🌺`);
+  let [c, setC] = React.useState(AVATARS[0]);
   let [d, setD] = React.useState(`existing`);
   React.useEffect(() => {
     if (open) {
       setI(``);
       setO(``);
-      setC(`🌺`);
+      setC(AVATARS[0]);
       setD(existingGroups.length > 0 || !allowNewGroup ? `existing` : `new`);
     }
   }, [open, existingGroups.length]);

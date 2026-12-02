@@ -7,6 +7,7 @@ import { confirmDialog, alertDialog } from "../ui/dialogs";
 import { boardUrl, fmtDate } from "./CenterAdminModal";
 import { LoadingScreen } from "./LoadingScreen";
 import { APP_NAME, DEFAULT_COUNTRY_CODE } from "../config";
+import { setGender } from "../theme";
 
 // تحويل رقم المركز لصيغة واتساب: 8 أرقام بحرينية تأخذ مفتاح 973
 const waNumber = (p) => {
@@ -22,7 +23,7 @@ const card = {
   borderRadius: 14,
   padding: 16,
   marginBottom: 12,
-  boxShadow: `0 2px 10px rgba(255,79,147,0.06)`,
+  boxShadow: `0 2px 10px rgba(var(--primary-rgb),0.06)`,
 };
 const small = { fontSize: 12, padding: `6px 11px` };
 
@@ -51,6 +52,7 @@ export function Admin({ onSignOut }) {
     setTimeout(() => setToast((t) => ({ ...t, show: false })), 3000);
   };
 
+  React.useEffect(() => setGender(`girls`, { remember: false }), []);
   React.useEffect(
     () =>
       dbListen(
@@ -115,9 +117,9 @@ export function Admin({ onSignOut }) {
   };
 
   return (
-    <div style={{ minHeight: `100vh`, background: `#FFFBF7`, fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`, direction: `rtl`, color: THEME.textDark }}>
+    <div data-keep-gender style={{ minHeight: `100vh`, background: `var(--page)`, fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`, direction: `rtl`, color: THEME.textDark }}>
       <style>{`*{box-sizing:border-box;margin:0;padding:0}`}</style>
-      <header style={{ background: `#fff`, borderBottom: `1.5px solid #F5E1EA`, padding: `14px 16px` }}>
+      <header style={{ background: `#fff`, borderBottom: `1.5px solid var(--line)`, padding: `14px 16px` }}>
         <div style={{ maxWidth: 1000, margin: `0 auto`, display: `flex`, justifyContent: `space-between`, alignItems: `center`, gap: 10 }}>
           <div style={{ fontWeight: 900, fontSize: 17 }}>{`👑 لوحة المالكة — ${APP_NAME}`}</div>
           <div style={{ display: `flex`, gap: 8 }}>
@@ -179,9 +181,7 @@ export function Admin({ onSignOut }) {
               <div>{`📅 التسجيل: ${fmtDate(c.createdAt)} · الانتهاء: ${fmtDate(c.expiresAt)}`}</div>
             </div>
             <div style={{ display: `flex`, gap: 6, flexWrap: `wrap`, alignItems: `center` }}>
-              <Btn style={small} onClick={() => extend(c, 30, `لمدة شهر`)}>{`+ شهر`}</Btn>
-              <Btn style={small} onClick={() => extend(c, 122, `لمدة 4 أشهر (فصل)`)}>{`+ 4 أشهر`}</Btn>
-              <Btn variant={`gold`} style={small} onClick={() => extend(c, 365, `لمدة سنة`)}>{`+ سنة`}</Btn>
+              <Btn style={small} onClick={() => extend(c, 365, `لمدة سنة`)}>{`✓ تفعيل سنة`}</Btn>
               <input
                 type={`date`}
                 value={dates[c.cid] || ``}

@@ -7,6 +7,7 @@ import "@fontsource/ibm-plex-sans-arabic/700.css";
 import "@fontsource/amiri/400.css";
 import "@fontsource/amiri/700.css";
 import "./index.css";
+import "./theme";
 import App from "./App";
 
 createRoot(document.getElementById(`root`)).render(

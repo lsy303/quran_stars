@@ -1,3 +1,5 @@
+import { GenderPicker } from "../pages/GenderPicker";
+import { ACCENT_DEFAULT } from "../theme";
 import { alertDialog } from "./dialogs";
 import * as React from "react";
 import { LEVEL_ICONS, THEME } from "./constants";
@@ -19,7 +21,7 @@ export function SettingsModal({ open, onClose, settings, onSave, onClearData, on
       setC(`general`);
     }
   }, [open, settings]);
-  let f = [`#FF4F93`, `#FFB800`, `#1BA7E0`, `#1DB370`, `#8E5CF0`, `#FF8A3D`, `#14B8A6`, `#E0357A`];
+  let f = [`#FF4F93`, `#1E7BE8`, `#1BA7E0`, `#1DB370`, `#8E5CF0`, `#FF8A3D`, `#FFB800`, `#E0357A`];
   let p = [`🕌`, `📖`, `⭐`, `🌙`, `🏆`, `🌿`, `✨`, `🎓`, `🌺`, `🕋`, `🌸`, `🏅`];
   let m = (e) => {
     let t = e.target.files[0];
@@ -145,6 +147,20 @@ export function SettingsModal({ open, onClose, settings, onSave, onClearData, on
       </div>
       {c === `general` && (
         <>
+          <div style={{ marginBottom: 18 }}>
+            <label style={{ fontSize: 13, fontWeight: 700, color: THEME.textMid, display: `block`, marginBottom: 10 }}>{`نوع المركز`}</label>
+            <GenderPicker
+              value={o.gender === `boys` ? `boys` : `girls`}
+              onChange={(g) =>
+                setO((t) => ({
+                  ...t,
+                  gender: g,
+                  accentColor: t.accentColor === ACCENT_DEFAULT[t.gender === `boys` ? `boys` : `girls`] ? ACCENT_DEFAULT[g] : t.accentColor,
+                }))
+              }
+            />
+            <div style={{ fontSize: 11.5, color: THEME.textLight, marginTop: 6 }}>{`يغيّر ألوان التطبيق ولوحة العرض وصيغة الكلام (طالبات/طلاب) بعد الحفظ`}</div>
+          </div>
           <div
             style={{
               marginBottom: 18,

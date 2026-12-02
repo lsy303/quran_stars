@@ -1,3 +1,4 @@
+import { printHtml } from "../theme";
 import { alertDialog } from "./dialogs";
 import * as React from "react";
 import { THEME, getLevel } from "./constants";
@@ -8,7 +9,7 @@ export function ReportsView({ students, levels, achievements, settings, seasons,
   let c = [...students].sort((e, t) => t.stars - e.stars);
   let u = c[0]?.stars || 1;
   let d = students.reduce((acc, student) => acc + student.stars, 0);
-  let f = [`#FF4F93`, `#FFB800`, `#1BA7E0`, `#1DB370`, `#FF7AB0`, `#FFC93C`, `#4FC3F7`, `#3DCB86`];
+  let f = [`var(--primary)`, `#FFB800`, `var(--second)`, `#1DB370`, `var(--primary-mid)`, `#FFC93C`, `var(--second-light)`, `#3DCB86`];
   let [p, setP] = React.useState(``);
   let h = students.find((e) => e.id === p);
   let g = h ? achievements.filter((e) => e.studentId === p).sort((e, t) => t.time - e.time) : [];
@@ -217,7 +218,7 @@ export function ReportsView({ students, levels, achievements, settings, seasons,
                       return;
                     }
                     let e = getLevel(h.stars, levels);
-                    let n = settings?.accentColor || `#FF4F93`;
+                    let n = settings?.accentColor || `var(--primary)`;
                     let i = g
                       .map(
                         (e, t) => `
@@ -233,7 +234,7 @@ export function ReportsView({ students, levels, achievements, settings, seasons,
                       alertDialog(`يرجى السماح بالنوافذ المنبثقة لطباعة التقرير`);
                       return;
                     }
-                    a.document.write(`<!DOCTYPE html><html dir="rtl" lang="ar">
+                    a.document.write(printHtml(`<!DOCTYPE html><html dir="rtl" lang="ar">
     <head><meta charset="UTF-8">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;600;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
     <style>*{box-sizing:border-box;margin:0;padding:0} body{font-family:'IBM Plex Sans Arabic','Cairo',sans-serif;background:#fff;color:#1a1a1a;padding:40px;font-size:18px} @media print{body{padding:24px}}</style>
@@ -274,7 +275,7 @@ export function ReportsView({ students, levels, achievements, settings, seasons,
       }
       <div style="text-align:center;margin-top:32px;font-size:14px;color:#9CA3AF">تم الإنشاء بواسطة لوحة النجوم</div>
       <script>window.onload=()=>window.print()<\/script>
-    </body></html>`);
+    </body></html>`));
                     a.document.close();
                   }}
                   style={{
@@ -664,7 +665,7 @@ export function SeasonsArchive({ seasons, levels }) {
         <div>
           <div
             style={{
-              background: `linear-gradient(135deg,#FFEAF2,#FFFBF7)`,
+              background: `linear-gradient(135deg,var(--primary-pale),var(--page))`,
               border: `1.5px solid ${THEME.greenLight}`,
               borderRadius: 16,
               padding: `18px 20px`,

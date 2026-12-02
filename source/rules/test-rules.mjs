@@ -29,7 +29,7 @@ const signup = (uid, cid, slug, extra = {}) => ({
     phone: `05`,
     status: `trial`,
     createdAt: NOW,
-    expiresAt: NOW + 7 * DAY,
+    expiresAt: NOW + 3 * DAY,
     ...extra,
   },
   [`centers/${cid}/members/${uid}`]: { role: `manager`, name: `م`, email: `${uid}@x.com` },
@@ -46,6 +46,7 @@ let db = targaryen.database(rules, { admins: { boss: true }, data: { students: [
 // ===== التسجيل =====
 check(`signup allowed`, db.as({ uid: `m1` }).update(`/`, signup(`m1`, `c1`, `alnoor`)), true);
 check(`signup unauthenticated denied`, anon(db).update(`/`, signup(`m1`, `c1`, `alnoor`)), false);
+check(`signup 7-day trial denied`, db.as({ uid: `m1` }).update(`/`, signup(`m1`, `c1`, `alnoor`, { expiresAt: NOW + 7 * DAY })), false);
 check(`signup 30-day trial denied`, db.as({ uid: `m1` }).update(`/`, signup(`m1`, `c1`, `alnoor`, { expiresAt: NOW + 30 * DAY })), false);
 check(`signup active status denied`, db.as({ uid: `m1` }).update(`/`, signup(`m1`, `c1`, `alnoor`, { status: `active` })), false);
 check(`signup bad slug denied`, db.as({ uid: `m1` }).update(`/`, signup(`m1`, `c1`, `Al Noor`)), false);

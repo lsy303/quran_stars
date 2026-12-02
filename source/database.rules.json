@@ -23,7 +23,7 @@
     "centersInfo": {
       "$cid": {
         ".read": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid).exists())",
-        ".write": "auth != null && !data.exists() && newData.child('ownerUid').val() === auth.uid && newData.child('status').val() === 'trial' && newData.child('expiresAt').val() > now && newData.child('expiresAt').val() <= now + 691200000 && newData.parent().parent().child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager' && !root.child('userCenters/' + auth.uid).exists()",
+        ".write": "auth != null && !data.exists() && newData.child('ownerUid').val() === auth.uid && newData.child('status').val() === 'trial' && newData.child('expiresAt').val() > now && newData.child('expiresAt').val() <= now + 345600000 && newData.parent().parent().child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager' && !root.child('userCenters/' + auth.uid).exists()",
         ".validate": "newData.hasChildren(['name', 'slug', 'ownerUid', 'status', 'expiresAt', 'createdAt'])",
         "slug": {
           ".write": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager')",

@@ -10,6 +10,7 @@ import { Board } from "./pages/Board";
 import { Admin } from "./pages/Admin";
 import { Expired } from "./pages/Expired";
 import { LoadingScreen } from "./pages/LoadingScreen";
+import { onGenderChange, useGender } from "./theme";
 
 // المسارات: #/ الصفحة التعريفية أو التطبيق بعد الدخول · #/login الدخول · #/signup تسجيل مركز · #/b/{slug} لوحة العرض · #/admin لوحة المالكة
 function parseHash() {
@@ -100,9 +101,13 @@ function Main() {
 }
 
 export default function App() {
+  useGender();
+  // عند الرجوع من ثيم البنين للبنات نعيد بناء الصفحة لتعود النصوص لصيغتها الأصلية
+  const [round, setRound] = React.useState(0);
+  React.useEffect(() => onGenderChange((n, prev) => prev === `boys` && n === `girls` && setRound((r) => r + 1)), []);
   return (
     <>
-      <Main />
+      <Main key={round} />
       <DialogHost />
     </>
   );

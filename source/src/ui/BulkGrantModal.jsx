@@ -163,7 +163,7 @@ export function BulkGrantModal({ open, onClose, group, students, categories, onS
                     padding: `5px 11px`,
                     borderRadius: 20,
                     border: `2px solid ${disabled ? THEME.borderCol : t ? THEME.green : THEME.borderCol}`,
-                    background: disabled ? `#FFF7FA` : t ? THEME.greenPale : THEME.cardBg,
+                    background: disabled ? `var(--subtle)` : t ? THEME.greenPale : THEME.cardBg,
                     fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
                     fontSize: 12,
                     fontWeight: 600,

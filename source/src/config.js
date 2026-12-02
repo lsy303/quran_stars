@@ -14,7 +14,7 @@ export const firebaseConfig = {
 export const APP_NAME = `لوحة النجوم`;
 
 // مدة الفترة التجريبية بالأيام
-export const TRIAL_DAYS = 7;
+export const TRIAL_DAYS = 3;
 
 // رقم واتساب للتواصل والتسجيل (بالصيغة الدولية بدون + أو أصفار)
 export const SUPPORT_WHATSAPP = `97336777179`;
@@ -29,4 +29,9 @@ export const MAKER_URL = `https://instagram.com/suhub.apps`;
 export const DEFAULT_COUNTRY_CODE = `973`;
 
 // نص يظهر للمراكز عن طريقة الاشتراك والتحويل
-export const SUBSCRIPTION_NOTE = `لتفعيل الاشتراك: حوّلي قيمة الاشتراك ثم تواصلي معنا لإرسال إيصال التحويل، وسيتم التفعيل خلال يوم عمل.`;
+// سعر الاشتراك المعروض في الصفحة التعريفية وصفحة الاشتراك
+export const PRICE_TEXT = `5 د.ب`;
+export const PRICE_PERIOD = `سنوياً`;
+export const PRICE_BADGE = `سعر الإطلاق`;
+
+export const SUBSCRIPTION_NOTE = `الاشتراك السنوي ${PRICE_TEXT} (${PRICE_BADGE}). لتفعيله: حوّلي المبلغ ثم أرسلي إيصال التحويل عبر الواتساب، ويتم التفعيل خلال يوم عمل.`;

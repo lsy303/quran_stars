@@ -52,7 +52,7 @@ export function Login() {
           />
         </Field>
         <FormError>{err}</FormError>
-        {msg && <div style={{ fontSize: 12.5, color: `#FF4F93`, background: `#FFEAF2`, borderRadius: 10, padding: `9px 12px`, marginBottom: 12, lineHeight: 1.7 }}>{msg}</div>}
+        {msg && <div style={{ fontSize: 12.5, color: `var(--primary)`, background: `var(--primary-pale)`, borderRadius: 10, padding: `9px 12px`, marginBottom: 12, lineHeight: 1.7 }}>{msg}</div>}
         <Btn type={`submit`} disabled={busy} style={{ width: `100%`, justifyContent: `center`, padding: 13, fontSize: 15 }}>
           {busy ? `جاري الدخول...` : `دخول`}
         </Btn>
@@ -60,8 +60,8 @@ export function Login() {
           <LinkBtn onClick={forgot}>{`نسيت كلمة المرور؟`}</LinkBtn>
         </div>
       </form>
-      <div style={{ borderTop: `1px solid #F5E1EA`, marginTop: 14, paddingTop: 14, textAlign: `center` }}>
-        <div style={{ fontSize: 12.5, color: `#A8979F`, marginBottom: 8 }}>{`مركز جديد؟ جرّبي التطبيق مجاناً ${TRIAL_DAYS} أيام`}</div>
+      <div style={{ borderTop: `1px solid var(--line)`, marginTop: 14, paddingTop: 14, textAlign: `center` }}>
+        <div style={{ fontSize: 12.5, color: `var(--ink-3)`, marginBottom: 8 }}>{`مركز جديد؟ جرّبي التطبيق مجاناً ${TRIAL_DAYS} أيام`}</div>
         <Btn variant={`ghost`} onClick={() => (location.hash = `#/signup`)} style={{ width: `100%`, justifyContent: `center` }}>
           {`✨ تسجيل مركز جديد`}
         </Btn>

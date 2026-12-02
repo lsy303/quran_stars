@@ -1,3 +1,4 @@
+import { printHtml } from "../theme";
 import { alertDialog } from "./dialogs";
 import * as React from "react";
 import { THEME, getLevel } from "./constants";
@@ -327,7 +328,7 @@ export function PrintBoardModal({ open, onClose, students, levels, settings }) {
           <td style="padding:18px 20px;text-align:center;font-weight:900;font-size:22px;color:${color}">⭐ ${e.stars}</td>
         </tr>`;
             }).join(``);
-            e.document.write(`<!DOCTYPE html><html dir="rtl" lang="ar">
+            e.document.write(printHtml(`<!DOCTYPE html><html dir="rtl" lang="ar">
     <head><meta charset="UTF-8">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;600;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
     <style>*{box-sizing:border-box;margin:0;padding:0} body{font-family:'IBM Plex Sans Arabic','Cairo',sans-serif;background:#fff;color:#0F172A;padding:40px;font-size:18px} @media print{body{padding:24px}}</style>
@@ -355,7 +356,7 @@ export function PrintBoardModal({ open, onClose, students, levels, settings }) {
         تم الإنشاء بواسطة لوحة النجوم — ${new Date().toLocaleDateString(`ar-SA`)}
       </div>
       <script>window.onload=()=>window.print()<\/script>
-    </body></html>`);
+    </body></html>`));
             e.document.close();
           }}
           style={{

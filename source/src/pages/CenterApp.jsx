@@ -38,6 +38,7 @@ import { EditStudentModal } from "../ui/EditStudentModal";
 import { StudentHistoryModal } from "../ui/StudentHistoryModal";
 import { confirmDialog } from "../ui/dialogs";
 import { useCenterData } from "../data";
+import { setGender } from "../theme";
 import { CenterAdminModal } from "./CenterAdminModal";
 import { LoadingScreen } from "./LoadingScreen";
 
@@ -50,11 +51,11 @@ const TABS = [
   { id: `levels`, label: `المستويات`, Icon: IconMedal, tone: `pink` },
 ];
 const TONES = {
-  pink: [`#FFEAF2`, `#E0357A`],
-  blue: [`#EAF7FE`, `#1494CF`],
+  pink: [`var(--primary-pale)`, `var(--primary-600)`],
+  blue: [`var(--second-pale)`, `var(--second-dark)`],
   green: [`#E6F9EF`, `#159A5E`],
   yellow: [`#FFF6D6`, `#C98A00`],
-  gray: [`#F6F0F3`, `#6E5D69`],
+  gray: [`#F6F0F3`, `var(--ink-2)`],
   red: [`#FFECEC`, `#E5484D`],
 };
 function NavIcon({ Icon, tone }) {
@@ -394,6 +395,9 @@ export function CenterApp({ cid, member, info, user, isAdmin, onSignOut }) {
       action: onSignOut,
     },
   ].filter(Boolean);
+  React.useEffect(() => {
+    if (!d) setGender(o.gender === `boys` ? `boys` : `girls`);
+  }, [d, o.gender]);
   const trialLeft =
     info?.status === `trial` ? Math.max(0, Math.ceil(((info.expiresAt || 0) - Date.now()) / 86400000)) : null;
   if (d) {
@@ -419,9 +423,9 @@ export function CenterApp({ cid, member, info, user, isAdmin, onSignOut }) {
       <style>{`
         @keyframes spin { to { transform:rotate(360deg) } }
         @keyframes flashPink {
-          0%   { box-shadow:0 0 0 0 rgba(255,79,147,0); }
-          30%  { box-shadow:0 0 0 7px rgba(255,79,147,0.3); background:#FFF0F6; }
-          100% { box-shadow:0 4px 16px rgba(255,79,147,0.06); background:#FFFFFF; }
+          0%   { box-shadow:0 0 0 0 rgba(var(--primary-rgb),0); }
+          30%  { box-shadow:0 0 0 7px rgba(var(--primary-rgb),0.3); background:var(--primary-50); }
+          100% { box-shadow:0 4px 16px rgba(var(--primary-rgb),0.06); background:#FFFFFF; }
         }
         .card-flash { animation: flashPink 0.9s ease forwards; }
       `}</style>
@@ -456,7 +460,7 @@ export function CenterApp({ cid, member, info, user, isAdmin, onSignOut }) {
           <div
             style={{
               fontSize: 12,
-              color: `#A8979F`,
+              color: `var(--ink-3)`,
               padding: `0 10px 6px`,
               direction: `ltr`,
               textAlign: `right`,

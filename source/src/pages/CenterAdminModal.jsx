@@ -10,10 +10,10 @@ export const boardUrl = (slug) => `${location.origin}${location.pathname}#/b/${s
 export const fmtDate = (t) =>
   t ? new Date(t).toLocaleDateString(`ar-SA-u-ca-gregory-nu-latn`, { year: `numeric`, month: `long`, day: `numeric` }) : `—`;
 
-const label = { fontSize: 13, fontWeight: 700, color: THEME.textMid, display: `block`, marginBottom: 6 };
+const label = { fontSize: 13, fontWeight: 700, color: `var(--ink-2)`, display: `block`, marginBottom: 6 };
 const box = {
-  background: THEME.subtleBg,
-  border: `1px solid ${THEME.borderCol}`,
+  background: `var(--subtle)`,
+  border: `1px solid ${`var(--line)`}`,
   borderRadius: 12,
   padding: 14,
   marginBottom: 14,
@@ -21,9 +21,9 @@ const box = {
 const chip = (on) => ({
   padding: `6px 12px`,
   borderRadius: 20,
-  border: `1.5px solid ${on ? THEME.green : THEME.borderCol}`,
-  background: on ? THEME.greenPale : `#fff`,
-  color: on ? THEME.green : THEME.textMid,
+  border: `1.5px solid ${on ? `var(--green-600)` : `var(--line)`}`,
+  background: on ? `var(--green-50)` : `#fff`,
+  color: on ? `var(--green-600)` : `var(--ink-2)`,
   fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
   fontSize: 12,
   fontWeight: 700,

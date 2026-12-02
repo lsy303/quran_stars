@@ -5,6 +5,8 @@ import { signUp, signOut, errorText } from "../backend";
 import { createCenter, SLUG_RE } from "../data";
 import { TRIAL_DAYS } from "../config";
 import { boardUrl } from "./CenterAdminModal";
+import { getGender, setGender } from "../theme";
+import { GenderPicker } from "./GenderPicker";
 
 // أثناء إنشاء المركز يبقى التطبيق على هذه الصفحة حتى لا تضيع البيانات عند تغيّر حالة الدخول
 export const creating = { current: false };
@@ -20,6 +22,7 @@ export function Signup({ user, onDone }) {
     password: ``,
     password2: ``,
     slug: ``,
+    gender: getGender(),
   });
   const [err, setErr] = React.useState(``);
   const [busy, setBusy] = React.useState(false);
@@ -54,6 +57,7 @@ export function Signup({ user, onDone }) {
         managerName: f.managerName.trim(),
         phone: f.phone.trim(),
         slug,
+        gender: f.gender,
       });
       creating.current = false;
       location.hash = `#/`;
@@ -73,6 +77,15 @@ export function Signup({ user, onDone }) {
             {`حسابك (${user.email}) غير مرتبط بأي مركز. أكملي بيانات المركز لإنشائه، أو اطلبي من مديرة مركزك إضافتك.`}
           </div>
         )}
+        <Field label={`نوع المركز`} hint={`يحدد ألوان التطبيق وصيغة الكلام، ويمكن تغييره لاحقاً من الإعدادات`}>
+          <GenderPicker
+            value={f.gender}
+            onChange={(g) => {
+              set(`gender`, g);
+              setGender(g);
+            }}
+          />
+        </Field>
         <Field label={`اسم المركز`}>
           <Input value={f.centerName} onChange={(e) => set(`centerName`, e.target.value)} placeholder={`مثال: مركز النور لتحفيظ القرآن`} />
         </Field>

@@ -1,7 +1,7 @@
 // يولّد database.rules.json — شغّليه بـ: node rules/build-rules.mjs
 import fs from "node:fs";
 
-const TRIAL_MAX = 7 * 86400000 + 86400000; // 7 أيام + يوم احتياط لفرق الساعة
+const TRIAL_MAX = 3 * 86400000 + 86400000; // 3 أيام + يوم احتياط لفرق الساعة
 
 const ADMIN = `(auth != null && root.child('admins/' + auth.uid).val() === true)`;
 const member = (cid) => `(auth != null && root.child('centers/' + ${cid} + '/members/' + auth.uid).exists())`;

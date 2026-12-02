@@ -50,11 +50,11 @@ export function Leaderboard({ students, levels, tickerMessages, settings, achiev
   let c = s.slice(0, 3);
   let l = [
     {
-      bg: `linear-gradient(180deg,#6FD0FA,#2BB3EC,#1494CF)`,
-      border: `rgba(27,167,224,.4)`,
-      avBorder: `#4FC3F7`,
-      avBg: `linear-gradient(135deg,#EAF7FE,#CDEEFD)`,
-      badgeBg: `linear-gradient(135deg,#4FC3F7,#1BA7E0)`,
+      bg: `linear-gradient(180deg,var(--second-light),var(--second),var(--second-dark))`,
+      border: `rgba(var(--second-rgb),.4)`,
+      avBorder: `var(--second-light)`,
+      avBg: `linear-gradient(135deg,var(--second-pale),var(--second-100))`,
+      badgeBg: `linear-gradient(135deg,var(--second-light),var(--second))`,
       avClass: `lb-av2`,
       minH: 105,
     },
@@ -68,11 +68,11 @@ export function Leaderboard({ students, levels, tickerMessages, settings, achiev
       minH: 140,
     },
     {
-      bg: `linear-gradient(180deg,#FF8DBA,#FF5C9A,#EC3F82)`,
-      border: `rgba(255,79,147,.4)`,
-      avBorder: `#FF5C9A`,
-      avBg: `linear-gradient(135deg,#FFF0F6,#FFD3E5)`,
-      badgeBg: `linear-gradient(135deg,#FF7AB0,#FF4F93)`,
+      bg: `linear-gradient(180deg,var(--primary-mid),var(--primary),var(--primary-600))`,
+      border: `rgba(var(--primary-rgb),.4)`,
+      avBorder: `var(--primary)`,
+      avBg: `linear-gradient(135deg,var(--primary-50),var(--primary-light))`,
+      badgeBg: `linear-gradient(135deg,var(--primary-mid),var(--primary))`,
       avClass: `lb-av3`,
       minH: 85,
     },
@@ -96,23 +96,23 @@ export function Leaderboard({ students, levels, tickerMessages, settings, achiev
         };
       case 2:
         return {
-          bg: `linear-gradient(135deg,rgba(79,195,247,.14),rgba(79,195,247,.03))`,
-          border: `rgba(27,167,224,.22)`,
-          iconBg: `linear-gradient(135deg,#4FC3F7,#1BA7E0)`,
-          barColor: `linear-gradient(90deg,#1BA7E0,#4FC3F7)`,
-          numColor: `#1BA7E0`,
-          badgeBg: `rgba(27,167,224,.1)`,
-          badgeColor: `#0B85BD`,
+          bg: `linear-gradient(135deg,rgba(var(--second-rgb),.14),rgba(var(--second-rgb),.03))`,
+          border: `rgba(var(--second-rgb),.22)`,
+          iconBg: `linear-gradient(135deg,var(--second-light),var(--second))`,
+          barColor: `linear-gradient(90deg,var(--second),var(--second-light))`,
+          numColor: `var(--second)`,
+          badgeBg: `rgba(var(--second-rgb),.1)`,
+          badgeColor: `var(--second-deep)`,
         };
       case 3:
         return {
-          bg: `linear-gradient(135deg,rgba(255,79,147,.1),rgba(255,79,147,.02))`,
-          border: `rgba(255,79,147,.25)`,
-          iconBg: `linear-gradient(135deg,#FF7AB0,#FF4F93)`,
-          barColor: `linear-gradient(90deg,#FF4F93,#FF9CC4)`,
-          numColor: `#E0357A`,
-          badgeBg: `rgba(255,79,147,.1)`,
-          badgeColor: `#C2185B`,
+          bg: `linear-gradient(135deg,rgba(var(--primary-rgb),.1),rgba(var(--primary-rgb),.02))`,
+          border: `rgba(var(--primary-rgb),.25)`,
+          iconBg: `linear-gradient(135deg,var(--primary-mid),var(--primary))`,
+          barColor: `linear-gradient(90deg,var(--primary),var(--primary-mid))`,
+          numColor: `var(--primary-600)`,
+          badgeBg: `rgba(var(--primary-rgb),.1)`,
+          badgeColor: `var(--primary-600)`,
         };
       default:
         return {
@@ -327,10 +327,10 @@ export function Leaderboard({ students, levels, tickerMessages, settings, achiev
                 position: `absolute`,
                 top: 0,
                 left: 0,
-                filter: `drop-shadow(0 5px 16px rgba(27,167,224,0.2))`,
+                filter: `drop-shadow(0 5px 16px rgba(var(--second-rgb),0.2))`,
               }}
             >
-              <ellipse cx={`150`} cy={`92`} rx={`118`} ry={`5`} fill={`rgba(27,167,224,0.07)`} />
+              <ellipse cx={`150`} cy={`92`} rx={`118`} ry={`5`} fill={`rgba(var(--second-rgb),0.07)`} />
               <path
                 d={`M30,75 Q10,75 10,58 Q10,44 24,42 Q22,20 45,16 Q58,5 80,12 Q90,4 108,8 Q120,0 140,6 Q155,0 172,8 Q188,2 205,10 Q222,4 238,14 Q258,8 272,22 Q290,22 290,40 Q298,44 297,58 Q296,76 275,76 Z`}
                 fill={`#FFFFFF`}
@@ -339,10 +339,10 @@ export function Leaderboard({ students, levels, tickerMessages, settings, achiev
               />
               <path
                 d={`M60,30 Q90,18 130,20 Q165,18 200,28 Q175,16 140,14 Q105,12 70,24 Z`}
-                fill={`rgba(27,167,224,0.05)`}
+                fill={`rgba(var(--second-rgb),0.05)`}
               />
-              <text x={`32`} y={`55`} fontSize={`11`} fill={`rgba(27,167,224,0.28)`}>{`✦`}</text>
-              <text x={`258`} y={`52`} fontSize={`10`} fill={`rgba(27,167,224,0.22)`}>{`✦`}</text>
+              <text x={`32`} y={`55`} fontSize={`11`} fill={`rgba(var(--second-rgb),0.28)`}>{`✦`}</text>
+              <text x={`258`} y={`52`} fontSize={`10`} fill={`rgba(var(--second-rgb),0.22)`}>{`✦`}</text>
             </svg>
             <div
               style={{
@@ -360,7 +360,7 @@ export function Leaderboard({ students, levels, tickerMessages, settings, achiev
               <div
                 style={{
                   fontSize: 9,
-                  color: `rgba(27,167,224,0.6)`,
+                  color: `rgba(var(--second-rgb),0.6)`,
                   letterSpacing: 3,
                   marginBottom: 5,
                 }}

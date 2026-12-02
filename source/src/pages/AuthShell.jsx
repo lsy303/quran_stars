@@ -7,11 +7,11 @@ import { IconStar } from "@tabler/icons-react";
 // خلفية صفحات الدخول والتسجيل
 const STARS = [
   [8, 14, 22, `#FFC93C`, 0],
-  [88, 10, 16, `#FF7AB0`, 0.6],
-  [12, 72, 14, `#4FC3F7`, 1.2],
+  [88, 10, 16, `var(--primary-mid)`, 0.6],
+  [12, 72, 14, `var(--second-light)`, 1.2],
   [92, 64, 24, `#3DCB86`, 0.3],
   [70, 88, 14, `#FFC93C`, 0.9],
-  [26, 92, 12, `#FF7AB0`, 1.5],
+  [26, 92, 12, `var(--primary-mid)`, 1.5],
 ];
 function Sparkle({ x, y, size, color, delay }) {
   return (
@@ -32,7 +32,7 @@ export function AuthShell({ title = APP_NAME, subtitle, logo = null, maxWidth = 
     <div
       style={{
         minHeight: `100vh`,
-        background: `#FFFBF7`,
+        background: `var(--page)`,
         display: `flex`,
         flexDirection: `column`,
         alignItems: `center`,
@@ -44,8 +44,8 @@ export function AuthShell({ title = APP_NAME, subtitle, logo = null, maxWidth = 
       }}
     >
       <style>{`@keyframes as-tw{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}`}</style>
-      <div className={`blob`} style={{ width: 380, height: 380, background: `#FFC2DA`, top: -120, right: -100 }} />
-      <div className={`blob`} style={{ width: 320, height: 320, background: `#CDEEFD`, bottom: -120, left: -80 }} />
+      <div className={`blob`} style={{ width: 380, height: 380, background: `var(--primary-light)`, top: -120, right: -100 }} />
+      <div className={`blob`} style={{ width: 320, height: 320, background: `var(--second-100)`, bottom: -120, left: -80 }} />
       <div className={`blob`} style={{ width: 240, height: 240, background: `#FFEAA0`, bottom: 40, right: `20%` }} />
       {STARS.map(([x, y, sz, c, d], k) => (
         <Sparkle key={k} x={x} y={y} size={sz} color={c} delay={d} />
@@ -60,8 +60,8 @@ export function AuthShell({ title = APP_NAME, subtitle, logo = null, maxWidth = 
             </span>
           )}
         </a>
-        <div style={{ fontFamily: `var(--font-display)`, fontSize: 30, color: `#FF4F93`, fontWeight: 700, marginTop: 6 }}>{title}</div>
-        {subtitle && <div style={{ fontSize: 14, color: `#6E5D69`, marginTop: 2, marginBottom: 18, textAlign: `center` }}>{subtitle}</div>}
+        <div style={{ fontFamily: `var(--font-display)`, fontSize: 30, color: `var(--primary)`, fontWeight: 700, marginTop: 6 }}>{title}</div>
+        {subtitle && <div style={{ fontSize: 14, color: `var(--ink-2)`, marginTop: 2, marginBottom: 18, textAlign: `center` }}>{subtitle}</div>}
         <div style={authCard}>{children}</div>
       </div>
     </div>
@@ -74,8 +74,8 @@ export const authCard = {
   borderRadius: 26,
   padding: `28px 26px`,
   width: `100%`,
-  boxShadow: `0 24px 60px rgba(255,79,147,0.12), 0 4px 14px rgba(43,33,48,0.05)`,
-  border: `1px solid #F5E1EA`,
+  boxShadow: `0 24px 60px rgba(var(--primary-rgb),0.12), 0 4px 14px rgba(43,33,48,0.05)`,
+  border: `1px solid var(--line)`,
   textAlign: `right`,
   marginTop: 8,
 };
@@ -83,9 +83,9 @@ export const authCard = {
 export function Field({ label, hint, children }) {
   return (
     <div style={{ marginBottom: 13 }}>
-      <label style={{ fontSize: 13, fontWeight: 700, color: `#6E5D69`, display: `block`, marginBottom: 6 }}>{label}</label>
+      <label style={{ fontSize: 13, fontWeight: 700, color: `var(--ink-2)`, display: `block`, marginBottom: 6 }}>{label}</label>
       {children}
-      {hint && <div style={{ fontSize: 11, color: `#A8979F`, marginTop: 5, lineHeight: 1.6 }}>{hint}</div>}
+      {hint && <div style={{ fontSize: 11, color: `var(--ink-3)`, marginTop: 5, lineHeight: 1.6 }}>{hint}</div>}
     </div>
   );
 }
@@ -115,7 +115,7 @@ export function LinkBtn({ onClick, children, href }) {
   const st = {
     background: `none`,
     border: `none`,
-    color: `#FF4F93`,
+    color: `var(--primary)`,
     fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
     fontWeight: 700,
     fontSize: 13,
