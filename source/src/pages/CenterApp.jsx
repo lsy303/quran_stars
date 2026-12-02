@@ -1,4 +1,24 @@
 import * as React from "react";
+import {
+  IconLayoutDashboard,
+  IconUsers,
+  IconCircles,
+  IconTrophy,
+  IconChartBar,
+  IconMedal,
+  IconUserPlus,
+  IconFileImport,
+  IconPrinter,
+  IconLink,
+  IconSchool,
+  IconCreditCard,
+  IconSettings,
+  IconCrown,
+  IconLogout,
+  IconStar,
+  IconDots,
+  IconGift,
+} from "@tabler/icons-react";
 import { DEFAULT_SETTINGS, MAX_ACHIEVEMENTS, THEME, grantedToday } from "../ui/constants";
 import { Btn, CenterLogo, ErrorBanner, Toast } from "../ui/primitives";
 import { SettingsModal } from "../ui/SettingsModal";
@@ -21,38 +41,30 @@ import { useCenterData } from "../data";
 import { CenterAdminModal } from "./CenterAdminModal";
 import { LoadingScreen } from "./LoadingScreen";
 
-const TEACHER_TABS = [
-  {
-    id: `dashboard`,
-    label: `الرئيسية`,
-    icon: `🏠`,
-  },
-  {
-    id: `students`,
-    label: `الطالبات`,
-    icon: `👩‍🎓`,
-  },
-  {
-    id: `groups`,
-    label: `الحلقات`,
-    icon: `👥`,
-  },
-  {
-    id: `leaderboard`,
-    label: `لوحة الشرف`,
-    icon: `🏆`,
-  },
-  {
-    id: `reports`,
-    label: `التقارير`,
-    icon: `📊`,
-  },
-  {
-    id: `levels`,
-    label: `المستويات`,
-    icon: `🎖️`,
-  },
+const TABS = [
+  { id: `dashboard`, label: `الرئيسية`, Icon: IconLayoutDashboard, tone: `pink` },
+  { id: `students`, label: `الطالبات`, Icon: IconUsers, tone: `blue` },
+  { id: `groups`, label: `الحلقات`, Icon: IconCircles, tone: `green` },
+  { id: `leaderboard`, label: `لوحة الشرف`, Icon: IconTrophy, tone: `yellow` },
+  { id: `reports`, label: `التقارير`, Icon: IconChartBar, tone: `blue` },
+  { id: `levels`, label: `المستويات`, Icon: IconMedal, tone: `pink` },
 ];
+const TONES = {
+  pink: [`#FFEAF2`, `#E0357A`],
+  blue: [`#EAF7FE`, `#1494CF`],
+  green: [`#E6F9EF`, `#159A5E`],
+  yellow: [`#FFF6D6`, `#C98A00`],
+  gray: [`#F6F0F3`, `#6E5D69`],
+  red: [`#FFECEC`, `#E5484D`],
+};
+function NavIcon({ Icon, tone }) {
+  const [bg, fg] = TONES[tone] || TONES.gray;
+  return (
+    <span className={`ico`} style={{ background: bg, color: fg }}>
+      <Icon size={18} stroke={1.9} />
+    </span>
+  );
+}
 
 // التطبيق الرئيسي للمركز (المديرة والمعلمات)
 export function CenterApp({ cid, member, info, user, isAdmin, onSignOut }) {
@@ -325,51 +337,60 @@ export function CenterApp({ cid, member, info, user, isAdmin, onSignOut }) {
   let existingGroups = isManager
     ? [...new Set(i.students.map((e) => e.group).filter(Boolean))]
     : [...new Set([...Object.values(member?.groups || {}), ...i.students.map((e) => e.group)])];
-  let Pe = TEACHER_TABS;
   const menuItems = [
     {
       label: `إضافة طالبة`,
-      icon: `🌸`,
+      Icon: IconUserPlus,
+      tone: `pink`,
       action: () => setH(true),
     },
     isManager && {
       label: `استيراد`,
-      icon: `📥`,
+      Icon: IconFileImport,
+      tone: `blue`,
       action: () => setX(true),
     },
     {
       label: `طباعة لوحة الشرف`,
-      icon: `🖨️`,
+      Icon: IconPrinter,
+      tone: `gray`,
       action: () => setS(true),
     },
     {
       label: `رابط لوحة النجوم`,
-      icon: `🔗`,
+      Icon: IconLink,
+      tone: `blue`,
       action: () => setAdminTab(`link`),
     },
     isManager && {
       label: `المعلمات`,
-      icon: `👩‍🏫`,
+      Icon: IconSchool,
+      tone: `green`,
       action: () => setAdminTab(`members`),
     },
     isManager && {
       label: `الاشتراك`,
-      icon: `💳`,
+      Icon: IconCreditCard,
+      tone: `yellow`,
       action: () => setAdminTab(`subscription`),
     },
     isManager && {
       label: `الإعدادات`,
-      icon: `⚙️`,
+      Icon: IconSettings,
+      tone: `gray`,
       action: () => setY(true),
     },
     isAdmin && {
       label: `لوحة المالكة`,
-      icon: `👑`,
+      Icon: IconCrown,
+      tone: `yellow`,
       action: () => (location.hash = `#/admin`),
     },
     {
       label: `خروج`,
-      icon: `🚪`,
+      danger: true,
+      Icon: IconLogout,
+      tone: `red`,
       action: onSignOut,
     },
   ].filter(Boolean);
@@ -378,332 +399,227 @@ export function CenterApp({ cid, member, info, user, isAdmin, onSignOut }) {
   if (d) {
     return <LoadingScreen />;
   }
+  const tab = TABS.find((t) => t.id === n) || TABS[0];
+  const go = (id) => {
+    setN(id);
+    setDe(false);
+    window.scrollTo({ top: 0 });
+  };
+  const tools = menuItems.filter((m) => !m.danger);
+  const logoutItem = menuItems.find((m) => m.danger);
+  const roleText = isManager
+    ? `مديرة المركز`
+    : `معلمة · ${Object.values(member?.groups || {}).join(`، `) || `بدون حلقات`}`;
+  const openGrant = () => {
+    setPreSelected(null);
+    set_(true);
+  };
   return (
-    <div
-      style={{
-        minHeight: `100vh`,
-        background: `#F0F7F0`,
-        fontFamily: `Cairo,sans-serif`,
-        direction: `rtl`,
-        color: THEME.textDark,
-        overflowX: `hidden`,
-      }}
-    >
+    <div className={`shell`}>
       <style>{`
         @keyframes spin { to { transform:rotate(360deg) } }
-        @keyframes flashGreen {
-          0%   { box-shadow:0 0 0 0 rgba(74,122,74,0); border-color:#B8D5B8; }
-          25%  { box-shadow:0 0 0 6px rgba(74,122,74,0.35); border-color:#4A7A4A; background:#E8F4E8; }
-          60%  { box-shadow:0 0 0 10px rgba(74,122,74,0.1); border-color:#5A8A5A; background:#F5FAF5; }
-          100% { box-shadow:0 4px 16px rgba(74,122,74,0.1); border-color:#B8D5B8; background:#FFFFFF; }
+        @keyframes flashPink {
+          0%   { box-shadow:0 0 0 0 rgba(255,79,147,0); }
+          30%  { box-shadow:0 0 0 7px rgba(255,79,147,0.3); background:#FFF0F6; }
+          100% { box-shadow:0 4px 16px rgba(255,79,147,0.06); background:#FFFFFF; }
         }
-        .card-flash { animation: flashGreen 0.9s ease forwards; }
-        *{box-sizing:border-box;margin:0;padding:0}
-        ::-webkit-scrollbar{width:5px}
-        ::-webkit-scrollbar-thumb{background:#B8D5B8;border-radius:10px}
-        body{background:#F0F7F0}
+        .card-flash { animation: flashPink 0.9s ease forwards; }
       `}</style>
-      <header
-        style={{
-          background: `#fff`,
-          borderBottom: `1.5px solid #D4E8D4`,
-          position: `sticky`,
-          top: 0,
-          zIndex: 50,
-          boxShadow: `0 2px 12px rgba(74,122,74,0.08)`,
-        }}
-      >
-        <div
-          style={{
-            display: `flex`,
-            alignItems: `center`,
-            justifyContent: `space-between`,
-            padding: `12px 16px`,
-            maxWidth: 1200,
-            margin: `0 auto`,
-          }}
-        >
-          <div
-            style={{
-              display: `flex`,
-              alignItems: `center`,
-              gap: 10,
-              flex: 1,
-              minWidth: 0,
-            }}
-          >
-            <CenterLogo s={o} size={40} />
-            <div
-              style={{
-                minWidth: 0,
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: `Amiri,serif`,
-                  fontSize: 15,
-                  color: `#1A2E1A`,
-                  fontWeight: 700,
-                  lineHeight: 1.3,
-                }}
-              >
-                {o.centerName}
-              </div>
-              <div
-                style={{
-                  fontSize: 10,
-                  color: `#8AAA8A`,
-                }}
-              >
-                {o.centerSubtitle}
-              </div>
-            </div>
-          </div>
-          <div
-            style={{
-              display: `flex`,
-              alignItems: `center`,
-              gap: 8,
-              flexShrink: 0,
-            }}
-          >
-            {D && (
-              <>
-                <Btn
-                  variant={`gold`}
-                  onClick={() => set_(true)}
-                  style={{
-                    fontSize: 13,
-                    padding: `9px 16px`,
-                    fontWeight: 800,
-                  }}
-                  title={`Ctrl+G`}
-                >{`⭐ منح نجوم`}</Btn>
-                <div
-                  style={{
-                    position: `relative`,
-                  }}
-                >
-                  <button
-                    onClick={() => setDe((e) => !e)}
-                    style={{
-                      width: 40,
-                      height: 40,
-                      borderRadius: 11,
-                      border: `1.5px solid #D4E8D4`,
-                      background: `#F0F7F0`,
-                      cursor: `pointer`,
-                      color: `#4A7A4A`,
-                      fontSize: 20,
-                      display: `flex`,
-                      alignItems: `center`,
-                      justifyContent: `center`,
-                    }}
-                  >{`☰`}</button>
-                  {de && (
-                    <div
-                      style={{
-                        position: `absolute`,
-                        top: 48,
-                        left: 0,
-                        background: THEME.cardBg,
-                        borderRadius: 14,
-                        boxShadow: `0 8px 32px rgba(0,0,0,0.18)`,
-                        border: `1px solid ${THEME.borderCol}`,
-                        minWidth: 160,
-                        zIndex: 300,
-                        overflow: `hidden`,
-                      }}
-                    >
-                      {menuItems.map((e) => (
-                        <button
-                          key={e.label}
-                          onClick={() => {
-                            setDe(false);
-                            e.action();
-                          }}
-                          style={{
-                            width: `100%`,
-                            padding: `12px 16px`,
-                            border: `none`,
-                            background: `transparent`,
-                            cursor: `pointer`,
-                            fontFamily: `Cairo,sans-serif`,
-                            fontSize: 13,
-                            fontWeight: 600,
-                            color: e.label === `خروج` ? THEME.danger : THEME.textDark,
-                            textAlign: `right`,
-                            display: `flex`,
-                            alignItems: `center`,
-                            gap: 10,
-                            borderBottom: `1px solid ${THEME.borderCol}`,
-                          }}
-                        >
-                          <span>{e.icon}</span>
-                          {` `}
-                          {e.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </>
-            )}
+      <aside className={`sidebar`}>
+        <div className={`brand`}>
+          <span className={`brand-mark`}>
+            <IconStar size={20} stroke={2.2} />
+          </span>
+          {`لوحة النجوم`}
+        </div>
+        <div className={`center-card`}>
+          <CenterLogo s={o} size={40} />
+          <div className={`meta`}>
+            <div className={`c-name`}>{o.centerName}</div>
+            <div className={`c-role`}>{roleText}</div>
           </div>
         </div>
-        {de && (
+        {TABS.map((t) => (
+          <button key={t.id} className={`nav-item${n === t.id ? ` active` : ``}`} onClick={() => go(t.id)}>
+            <NavIcon Icon={t.Icon} tone={t.tone} />
+            {t.label}
+          </button>
+        ))}
+        <div className={`nav-label`}>{`الأدوات`}</div>
+        {tools.map((m) => (
+          <button key={m.label} className={`nav-item`} onClick={m.action}>
+            <NavIcon Icon={m.Icon} tone={m.tone} />
+            {m.label}
+          </button>
+        ))}
+        <div className={`sidebar-foot`}>
           <div
             style={{
-              position: `fixed`,
-              inset: 0,
-              zIndex: 299,
-            }}
-            onClick={() => setDe(false)}
-          />
-        )}
-        <div
-          style={{
-            borderTop: `1px solid #D4E8D4`,
-            overflowX: `auto`,
-          }}
-        >
-          <div
-            style={{
-              display: `flex`,
-              maxWidth: 1200,
-              margin: `0 auto`,
-              padding: `0 12px`,
+              fontSize: 12,
+              color: `#A8979F`,
+              padding: `0 10px 6px`,
+              direction: `ltr`,
+              textAlign: `right`,
             }}
           >
-            {Pe.map((e) => (
-              <div
-                key={e.id}
-                onClick={() => setN(e.id)}
-                style={{
-                  padding: `10px 14px`,
-                  cursor: `pointer`,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  whiteSpace: `nowrap`,
-                  color: n === e.id ? `#4A7A4A` : `#8AAA8A`,
-                  borderBottom: n === e.id ? `3px solid #4A7A4A` : `3px solid transparent`,
-                  transition: `all 0.15s`,
-                  display: `flex`,
-                  alignItems: `center`,
-                  gap: 5,
+            {user?.email}
+          </div>
+          {logoutItem && (
+            <button className={`nav-item danger`} onClick={logoutItem.action}>
+              <NavIcon Icon={logoutItem.Icon} tone={`red`} />
+              {logoutItem.label}
+            </button>
+          )}
+        </div>
+      </aside>
+      <div className={`content`}>
+        <header className={`topbar`}>
+          <span className={`mobile-only`} style={{ alignItems: `center` }}>
+            <CenterLogo s={o} size={34} />
+          </span>
+          <h1>
+            <span className={`desktop-only`} style={{ display: `inline-flex` }}>
+              <NavIcon Icon={tab.Icon} tone={tab.tone} />
+            </span>
+            {tab.label}
+          </h1>
+          <div className={`spacer`} />
+          {trialLeft !== null && (
+            <button
+              className={`trial-chip`}
+              onClick={() => isManager && setAdminTab(`subscription`)}
+              title={`الفترة التجريبية`}
+            >
+              <IconGift size={15} />
+              {trialLeft <= 1 ? `آخر يوم تجريبي` : `${trialLeft} أيام تجريبية`}
+            </button>
+          )}
+          <button className={`grant-btn desktop-only`} onClick={openGrant} title={`Ctrl+G`}>
+            <IconStar size={18} stroke={2.2} />
+            {`منح نجوم`}
+          </button>
+        </header>
+        <main className={`page`}>
+          <ErrorBanner
+            error={error}
+            onRetry={() => {
+              if (beRef.current) {
+                xe(beRef.current);
+              }
+            }}
+          />
+          {n === `dashboard` && D && (
+            <Dashboard
+              students={i.students}
+              achievements={i.achievements}
+              levels={je}
+              categories={Me}
+              tickerMessages={o.tickerMessages}
+            />
+          )}
+          {n === `leaderboard` && (
+            <Leaderboard
+              students={i.students}
+              levels={je}
+              tickerMessages={o.tickerMessages}
+              settings={o}
+              achievements={i.achievements}
+            />
+          )}
+          {n === `groups` && D && <GroupsView students={i.students} levels={je} />}
+          {n === `students` && D && (
+            <StudentsView
+              students={i.students}
+              levels={je}
+              flashId={flashId}
+              onAdd={() => setH(true)}
+              onGrant={(e) => {
+                setPreSelected(e);
+                set_(true);
+              }}
+              onBulkGrant={(e) => {
+                setVe(e);
+                setE_1(true);
+              }}
+              onDelete={onDelete}
+              onEdit={(e) => {
+                setRe(e);
+                setTe(true);
+              }}
+              onHistory={(e) => {
+                setSe(e);
+                setAe(true);
+              }}
+            />
+          )}
+          {n === `reports` && D && (
+            <ReportsView
+              students={i.students}
+              levels={je}
+              achievements={i.achievements}
+              settings={o}
+              seasons={c}
+              onCloseSeason={isManager ? () => setLe(true) : undefined}
+            />
+          )}
+          {n === `levels` && <LevelsView levels={je} categories={Me} />}
+        </main>
+      </div>
+      <nav className={`bottom-nav`}>
+        {[TABS[0], TABS[1]].map((t) => (
+          <button key={t.id} className={n === t.id ? `active` : ``} onClick={() => go(t.id)}>
+            <t.Icon size={22} stroke={1.8} />
+            {t.label}
+          </button>
+        ))}
+        <button onClick={openGrant} aria-label={`منح نجوم`}>
+          <span className={`fab`}>
+            <IconStar size={24} stroke={2.2} />
+          </span>
+        </button>
+        <button className={n === `leaderboard` ? `active` : ``} onClick={() => go(`leaderboard`)}>
+          <IconTrophy size={22} stroke={1.8} />
+          {`الشرف`}
+        </button>
+        <button className={de ? `active` : ``} onClick={() => setDe(true)}>
+          <IconDots size={22} stroke={1.8} />
+          {`المزيد`}
+        </button>
+      </nav>
+      {de && (
+        <>
+          <div className={`sheet-backdrop`} onClick={() => setDe(false)} />
+          <div className={`sheet`}>
+            <div className={`sheet-grip`} />
+            {TABS.slice(2)
+              .filter((t) => t.id !== `leaderboard`)
+              .map((t) => (
+                <button
+                  key={t.id}
+                  className={`nav-item${n === t.id ? ` active` : ``}`}
+                  onClick={() => go(t.id)}
+                >
+                  <NavIcon Icon={t.Icon} tone={t.tone} />
+                  {t.label}
+                </button>
+              ))}
+            <div className={`nav-label`}>{`الأدوات`}</div>
+            {menuItems.map((m) => (
+              <button
+                key={m.label}
+                className={`nav-item${m.danger ? ` danger` : ``}`}
+                onClick={() => {
+                  setDe(false);
+                  m.action();
                 }}
               >
-                {e.icon}
-                {` `}
-                {e.label}
-              </div>
+                <NavIcon Icon={m.Icon} tone={m.danger ? `red` : m.tone} />
+                {m.label}
+              </button>
             ))}
           </div>
-        </div>
-      </header>
-      <main
-        style={{
-          maxWidth: 1200,
-          margin: `0 auto`,
-          padding: `22px 16px`,
-        }}
-      >
-        {trialLeft !== null && (
-          <div
-            style={{
-              background: `#FFFBEB`,
-              border: `1px solid #FDE68A`,
-              borderRadius: 12,
-              padding: `10px 14px`,
-              marginBottom: 16,
-              fontSize: 13,
-              color: `#92400E`,
-              display: `flex`,
-              alignItems: `center`,
-              justifyContent: `space-between`,
-              gap: 10,
-              flexWrap: `wrap`,
-            }}
-          >
-            <span>
-              {`🎁 الفترة التجريبية — `}
-              {trialLeft <= 1 ? `آخر يوم` : `باقي ${trialLeft} أيام`}
-            </span>
-            {isManager && (
-              <Btn
-                variant={`gold`}
-                onClick={() => setAdminTab(`subscription`)}
-                style={{ fontSize: 12, padding: `7px 14px` }}
-              >
-                {`💳 تفعيل الاشتراك`}
-              </Btn>
-            )}
-          </div>
-        )}
-        <ErrorBanner
-          error={error}
-          onRetry={() => {
-            if (beRef.current) {
-              xe(beRef.current);
-            }
-          }}
-        />
-        {n === `dashboard` && D && (
-          <Dashboard
-            students={i.students}
-            achievements={i.achievements}
-            levels={je}
-            categories={Me}
-            tickerMessages={o.tickerMessages}
-          />
-        )}
-        {n === `leaderboard` && (
-          <Leaderboard
-            students={i.students}
-            levels={je}
-            tickerMessages={o.tickerMessages}
-            settings={o}
-            achievements={i.achievements}
-          />
-        )}
-        {n === `groups` && D && <GroupsView students={i.students} levels={je} />}
-        {n === `students` && D && (
-          <StudentsView
-            students={i.students}
-            levels={je}
-            flashId={flashId}
-            onAdd={() => setH(true)}
-            onGrant={(e) => {
-              setPreSelected(e);
-              set_(true);
-            }}
-            onBulkGrant={(e) => {
-              setVe(e);
-              setE_1(true);
-            }}
-            onDelete={onDelete}
-            onEdit={(e) => {
-              setRe(e);
-              setTe(true);
-            }}
-            onHistory={(e) => {
-              setSe(e);
-              setAe(true);
-            }}
-          />
-        )}
-        {n === `reports` && D && (
-          <ReportsView
-            students={i.students}
-            levels={je}
-            achievements={i.achievements}
-            settings={o}
-            seasons={c}
-            onCloseSeason={isManager ? () => setLe(true) : undefined}
-          />
-        )}
-        {n === `levels` && <LevelsView levels={je} categories={Me} />}
-      </main>
+        </>
+      )}
       <AddStudentModal
         open={h}
         onClose={() => setH(false)}

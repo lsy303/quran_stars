@@ -3,6 +3,7 @@ import { onAuth, signOut, dbListen } from "./backend";
 import { loadSession, centerState } from "./data";
 import { DialogHost } from "./ui/dialogs";
 import { Login } from "./pages/Login";
+import { Landing } from "./pages/Landing";
 import { Signup, creating } from "./pages/Signup";
 import { CenterApp } from "./pages/CenterApp";
 import { Board } from "./pages/Board";
@@ -10,12 +11,13 @@ import { Admin } from "./pages/Admin";
 import { Expired } from "./pages/Expired";
 import { LoadingScreen } from "./pages/LoadingScreen";
 
-// المسارات: #/ التطبيق · #/signup تسجيل مركز · #/b/{slug} لوحة العرض · #/admin لوحة المالكة
+// المسارات: #/ الصفحة التعريفية أو التطبيق بعد الدخول · #/login الدخول · #/signup تسجيل مركز · #/b/{slug} لوحة العرض · #/admin لوحة المالكة
 function parseHash() {
   const h = location.hash.replace(/^#\/?/, ``);
   const [a, b] = h.split(`/`);
   if (a === `b` && b) return { name: `board`, slug: decodeURIComponent(b).toLowerCase() };
   if (a === `signup`) return { name: `signup` };
+  if (a === `login`) return { name: `login` };
   if (a === `admin`) return { name: `admin` };
   return { name: `home` };
 }
@@ -74,7 +76,11 @@ function Main() {
   if (route.name === `board`) return <Board slug={route.slug} />;
   if (creating.current) return <Signup user={null} onDone={() => setTick((t) => t + 1)} />;
   if (user === undefined) return <LoadingScreen />;
-  if (!user) return route.name === `signup` ? <Signup user={null} onDone={() => setTick((t) => t + 1)} /> : <Login />;
+  if (!user) {
+    if (route.name === `signup`) return <Signup user={null} onDone={() => setTick((t) => t + 1)} />;
+    if (route.name === `login` || route.name === `admin`) return <Login />;
+    return <Landing />;
+  }
   if (!session) return <LoadingScreen />;
 
   if (route.name === `admin`) {
@@ -86,7 +92,7 @@ function Main() {
     if (session.isAdmin && !cid) return <Admin onSignOut={logout} />;
     return <Signup user={user} onDone={() => setTick((t) => t + 1)} />;
   }
-  if (route.name === `signup`) location.hash = `#/`;
+  if (route.name === `signup` || route.name === `login`) location.hash = `#/`;
 
   if (!centerState(info).ok) return <Expired info={info} isManager={member.role === `manager`} onSignOut={logout} />;
 

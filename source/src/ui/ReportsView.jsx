@@ -8,7 +8,7 @@ export function ReportsView({ students, levels, achievements, settings, seasons,
   let c = [...students].sort((e, t) => t.stars - e.stars);
   let u = c[0]?.stars || 1;
   let d = students.reduce((acc, student) => acc + student.stars, 0);
-  let f = [`#4A5E4A`, `#5A7A5A`, `#6A8A6A`, `#7A9A7A`, `#8AAA8A`, `#9ABB9A`, `#AACCAA`, `#BBDDBB`];
+  let f = [`#FF4F93`, `#FFB800`, `#1BA7E0`, `#1DB370`, `#FF7AB0`, `#FFC93C`, `#4FC3F7`, `#3DCB86`];
   let [p, setP] = React.useState(``);
   let h = students.find((e) => e.id === p);
   let g = h ? achievements.filter((e) => e.studentId === p).sort((e, t) => t.time - e.time) : [];
@@ -43,7 +43,7 @@ export function ReportsView({ students, levels, achievements, settings, seasons,
               borderRadius: 9,
               border: `none`,
               cursor: `pointer`,
-              fontFamily: `Cairo,sans-serif`,
+              fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
               fontWeight: 700,
               fontSize: 13,
               background: o === e ? THEME.cardBg : `transparent`,
@@ -217,14 +217,14 @@ export function ReportsView({ students, levels, achievements, settings, seasons,
                       return;
                     }
                     let e = getLevel(h.stars, levels);
-                    let n = settings?.accentColor || `#4A5E4A`;
+                    let n = settings?.accentColor || `#FF4F93`;
                     let i = g
                       .map(
                         (e, t) => `
       <tr style="background:${t % 2 == 0 ? `#fff` : `#f9fafb`}">
         <td style="padding:14px 18px;font-size:18px;color:#374151">${_(e.time)}</td>
         <td style="padding:14px 18px;font-size:18px">${e.note}</td>
-        <td style="padding:14px 18px;text-align:center;font-weight:900;font-size:19px;color:${e.stars < 0 ? `#DC2626` : `#15803D`}">${e.stars > 0 ? `+` : ``}${e.stars}⭐</td>
+        <td style="padding:14px 18px;text-align:center;font-weight:900;font-size:19px;color:${e.stars < 0 ? `#DC2626` : `#1DB370`}">${e.stars > 0 ? `+` : ``}${e.stars}⭐</td>
       </tr>`,
                       )
                       .join(``);
@@ -235,8 +235,8 @@ export function ReportsView({ students, levels, achievements, settings, seasons,
                     }
                     a.document.write(`<!DOCTYPE html><html dir="rtl" lang="ar">
     <head><meta charset="UTF-8">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-    <style>*{box-sizing:border-box;margin:0;padding:0} body{font-family:'Cairo',sans-serif;background:#fff;color:#1a1a1a;padding:40px;font-size:18px} @media print{body{padding:24px}}</style>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;600;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>*{box-sizing:border-box;margin:0;padding:0} body{font-family:'IBM Plex Sans Arabic','Cairo',sans-serif;background:#fff;color:#1a1a1a;padding:40px;font-size:18px} @media print{body{padding:24px}}</style>
     </head><body>
       <div style="text-align:center;margin-bottom:32px;padding-bottom:24px;border-bottom:4px solid ${n}">
         <div style="font-size:17px;color:#6B7280;margin-bottom:6px">${settings?.centerName || `مركز تحفيظ القرآن الكريم`}</div>
@@ -291,7 +291,7 @@ export function ReportsView({ students, levels, achievements, settings, seasons,
                 padding: `11px 14px`,
                 border: `1.5px solid ${THEME.borderCol}`,
                 borderRadius: 10,
-                fontFamily: `Cairo,sans-serif`,
+                fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
                 fontSize: 13,
                 color: THEME.textDark,
                 background: THEME.subtleBg,
@@ -649,7 +649,7 @@ export function SeasonsArchive({ seasons, levels }) {
               borderRadius: 20,
               border: `2px solid ${(n || i[0]?.id) === e.id ? THEME.green : THEME.borderCol}`,
               background: (n || i[0]?.id) === e.id ? THEME.greenPale : THEME.subtleBg,
-              fontFamily: `Cairo,sans-serif`,
+              fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
               fontWeight: 700,
               fontSize: 12,
               color: (n || i[0]?.id) === e.id ? THEME.green : THEME.textMid,
@@ -664,7 +664,7 @@ export function SeasonsArchive({ seasons, levels }) {
         <div>
           <div
             style={{
-              background: `linear-gradient(135deg,#E8F4E8,#F0F7F0)`,
+              background: `linear-gradient(135deg,#FFEAF2,#FFFBF7)`,
               border: `1.5px solid ${THEME.greenLight}`,
               borderRadius: 16,
               padding: `18px 20px`,
@@ -788,7 +788,7 @@ export function SeasonsArchive({ seasons, levels }) {
                 .filter((e) => e.stars > 0)
                 .sort((e, t) => t.stars - e.stars)
                 .map((e, n) => {
-                  let r = [THEME.gold, `#888B8D`, `#CD7F32`][n] || THEME.subtleBg;
+                  let r = [THEME.gold, THEME.blue, THEME.primary][n] || THEME.subtleBg;
                   let i = n === 0 ? `🥇` : n === 1 ? `🥈` : n === 2 ? `🥉` : null;
                   return (
                     <div

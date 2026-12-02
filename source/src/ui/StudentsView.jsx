@@ -59,7 +59,7 @@ export function StudentsView({
               padding: `9px 12px`,
               border: `1.5px solid ${THEME.borderCol}`,
               borderRadius: 10,
-              fontFamily: `Cairo,sans-serif`,
+              fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
               fontSize: 13,
               color: THEME.textDark,
               background: THEME.subtleBg,

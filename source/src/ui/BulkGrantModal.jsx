@@ -163,8 +163,8 @@ export function BulkGrantModal({ open, onClose, group, students, categories, onS
                     padding: `5px 11px`,
                     borderRadius: 20,
                     border: `2px solid ${disabled ? THEME.borderCol : t ? THEME.green : THEME.borderCol}`,
-                    background: disabled ? `#F4FAF4` : t ? THEME.greenPale : THEME.cardBg,
-                    fontFamily: `Cairo,sans-serif`,
+                    background: disabled ? `#FFF7FA` : t ? THEME.greenPale : THEME.cardBg,
+                    fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
                     fontSize: 12,
                     fontWeight: 600,
                     color: disabled ? THEME.textLight : t ? THEME.green : THEME.textMid,
@@ -247,7 +247,7 @@ export function BulkGrantModal({ open, onClose, group, students, categories, onS
                       display: `flex`,
                       alignItems: `center`,
                       justifyContent: `space-between`,
-                      fontFamily: `Cairo,sans-serif`,
+                      fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
                     }}
                   >
                     <span>

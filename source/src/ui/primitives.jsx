@@ -1,5 +1,6 @@
 import * as React from "react";
 import { THEME, getLevel } from "./constants";
+import { IconX } from "@tabler/icons-react";
 
 export function Toast({ msg, show, type = `success` }) {
   return (
@@ -11,8 +12,8 @@ export function Toast({ msg, show, type = `success` }) {
         transform: `translateX(-50%) translateY(${show ? 0 : 90}px)`,
         background:
           type === `error`
-            ? `linear-gradient(135deg,#7F1D1D,#DC2626)`
-            : `linear-gradient(135deg,#3A4E3A,#5A7A5A)`,
+            ? `linear-gradient(135deg,#C62A4E,#E5484D)`
+            : `linear-gradient(135deg,#2B2130,#4A3A47)`,
         color: `#fff`,
         padding: `13px 26px`,
         borderRadius: 16,
@@ -20,7 +21,8 @@ export function Toast({ msg, show, type = `success` }) {
         fontWeight: 600,
         zIndex: 9999,
         transition: `transform 0.35s cubic-bezier(0.34,1.56,0.64,1)`,
-        boxShadow: `0 8px 32px rgba(42,62,42,0.4)`,
+        boxShadow: `0 12px 32px rgba(43,33,48,0.28)`,
+        direction: `rtl`,
         whiteSpace: `nowrap`,
         pointerEvents: `none`,
       }}
@@ -48,7 +50,8 @@ export function Modal({ open, onClose, title, children, wide }) {
         style={{
           position: `fixed`,
           inset: 0,
-          background: `rgba(15,23,42,0.45)`,
+          background: `rgba(43,33,48,0.42)`,
+          direction: `rtl`,
           zIndex: 200,
           display: `flex`,
           alignItems: `center`,
@@ -61,13 +64,14 @@ export function Modal({ open, onClose, title, children, wide }) {
         <div
           style={{
             background: THEME.cardBg,
-            borderRadius: 20,
-            padding: `26px 28px`,
+            borderRadius: 24,
+            padding: `24px 26px`,
             width: `100%`,
             maxWidth: wide ? 680 : 480,
             maxHeight: `92vh`,
             overflowY: `auto`,
-            boxShadow: `0 20px 60px rgba(0,0,0,0.18)`,
+            boxShadow: `0 30px 80px rgba(43,33,48,0.22)`,
+            border: `1px solid ${THEME.borderCol}`,
           }}
         >
           <div
@@ -80,8 +84,8 @@ export function Modal({ open, onClose, title, children, wide }) {
           >
             <div
               style={{
-                fontSize: 17,
-                fontWeight: 800,
+                fontSize: 18,
+                fontWeight: 700,
                 color: THEME.textDark,
               }}
             >
@@ -89,14 +93,21 @@ export function Modal({ open, onClose, title, children, wide }) {
             </div>
             <button
               onClick={onClose}
+              aria-label={`إغلاق`}
               style={{
-                background: `none`,
+                width: 34,
+                height: 34,
+                borderRadius: 10,
                 border: `none`,
-                fontSize: 20,
+                background: THEME.subtleBg,
                 cursor: `pointer`,
-                color: THEME.textLight,
+                color: THEME.textMid,
+                display: `grid`,
+                placeItems: `center`,
               }}
-            >{`✕`}</button>
+            >
+              <IconX size={18} stroke={2} />
+            </button>
           </div>
           {children}
         </div>
@@ -109,7 +120,7 @@ export function Btn({ children, onClick, variant = `primary`, style = {}, disabl
   let a = {
     border: `none`,
     borderRadius: 12,
-    fontFamily: `Cairo,sans-serif`,
+    fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
     fontWeight: 700,
     fontSize: 13,
     cursor: disabled ? `not-allowed` : `pointer`,
@@ -132,13 +143,13 @@ export function Btn({ children, onClick, variant = `primary`, style = {}, disabl
       boxShadow: `0 4px 12px ${THEME.primary}35`,
     },
     pink: {
-      background: `linear-gradient(135deg,${THEME.pink},#F472B6)`,
+      background: `linear-gradient(135deg,${THEME.pink},#FF7AB0)`,
       color: `#fff`,
       boxShadow: `0 4px 12px ${THEME.pink}35`,
     },
     gold: {
-      background: `linear-gradient(135deg,${THEME.gold},#FBBF24)`,
-      color: `#fff`,
+      background: `linear-gradient(135deg,#FFC93C,#FFB000)`,
+      color: `#5A3D00`,
       boxShadow: `0 4px 12px ${THEME.gold}35`,
     },
     ghost: {
@@ -181,7 +192,7 @@ export function Input({ value, onChange, placeholder, type = `text`, style = {},
         padding: `10px 13px`,
         border: `1.5px solid ${THEME.borderCol}`,
         borderRadius: 10,
-        fontFamily: `Cairo,sans-serif`,
+        fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
         fontSize: 13,
         color: THEME.textDark,
         background: THEME.subtleBg,
@@ -250,14 +261,14 @@ export function SectionTitle({ children }) {
         style={{
           width: 4,
           height: 20,
-          background: `linear-gradient(#C9A84C,#A07830)`,
+          background: `linear-gradient(${THEME.primary},${THEME.yellow})`,
           borderRadius: 4,
         }}
       />
       <div
         style={{
           fontSize: 16,
-          fontWeight: 800,
+          fontWeight: 700,
           color: THEME.textDark,
         }}
       >
@@ -375,14 +386,14 @@ export function ErrorBanner({ error, onRetry }) {
                 fontWeight: 700,
                 color: THEME.danger,
               }}
-            >{`فشل الحفظ في Firebase`}</div>
+            >{`تعذّر حفظ التغييرات`}</div>
             <div
               style={{
                 fontSize: 11,
                 color: `#7F1D1D`,
                 marginTop: 2,
               }}
-            >{`تحقق من الاتصال بالإنترنت — التغييرات غير محفوظة`}</div>
+            >{error && error !== `فشل الحفظ` ? error : `تحققي من الاتصال بالإنترنت ثم أعيدي المحاولة`}</div>
           </div>
         </div>
         {onRetry && (

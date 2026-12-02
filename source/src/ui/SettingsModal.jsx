@@ -19,7 +19,7 @@ export function SettingsModal({ open, onClose, settings, onSave, onClearData, on
       setC(`general`);
     }
   }, [open, settings]);
-  let f = [`#15803D`, `#1D4ED8`, `#7C3AED`, `#B45309`, `#B91C1C`, `#0E7490`, `#BE185D`, `#C2410C`];
+  let f = [`#FF4F93`, `#FFB800`, `#1BA7E0`, `#1DB370`, `#8E5CF0`, `#FF8A3D`, `#14B8A6`, `#E0357A`];
   let p = [`🕌`, `📖`, `⭐`, `🌙`, `🏆`, `🌿`, `✨`, `🎓`, `🌺`, `🕋`, `🌸`, `🏅`];
   let m = (e) => {
     let t = e.target.files[0];
@@ -131,7 +131,7 @@ export function SettingsModal({ open, onClose, settings, onSave, onClearData, on
               borderRadius: 8,
               border: `none`,
               cursor: `pointer`,
-              fontFamily: `Cairo,sans-serif`,
+              fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
               fontWeight: 700,
               fontSize: 11,
               background: c === e ? THEME.cardBg : `transparent`,
@@ -314,7 +314,7 @@ export function SettingsModal({ open, onClose, settings, onSave, onClearData, on
                 padding: `10px 13px`,
                 border: `1.5px solid ${THEME.borderCol}`,
                 borderRadius: 10,
-                fontFamily: `Cairo,sans-serif`,
+                fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
                 fontSize: 13,
                 color: THEME.textDark,
                 background: THEME.subtleBg,
@@ -1038,7 +1038,7 @@ export function ClearDataPanel({ onGetGroups, onClearData }) {
           padding: `9px 12px`,
           border: `1.5px solid ${THEME.borderCol}`,
           borderRadius: 10,
-          fontFamily: `Cairo,sans-serif`,
+          fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
           fontSize: 13,
           color: THEME.textDark,
           background: THEME.cardBg,

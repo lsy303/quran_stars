@@ -126,7 +126,7 @@ export function GrantStarsModal({ open, onClose, students, preSelected, onSave, 
               padding: `10px 13px`,
               border: `1.5px solid ${THEME.borderCol}`,
               borderRadius: 10,
-              fontFamily: `Cairo,sans-serif`,
+              fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
               fontSize: 13,
               color: THEME.textDark,
               background: THEME.subtleBg,
@@ -240,7 +240,7 @@ export function GrantStarsModal({ open, onClose, students, preSelected, onSave, 
                     display: `flex`,
                     alignItems: `center`,
                     justifyContent: `space-between`,
-                    fontFamily: `Cairo,sans-serif`,
+                    fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
                   }}
                 >
                   <span>

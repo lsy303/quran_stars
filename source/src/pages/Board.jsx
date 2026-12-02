@@ -36,18 +36,18 @@ export function Board({ slug }) {
     else document.documentElement.requestFullscreen?.();
   };
   return (
-    <div style={{ minHeight: `100vh`, background: `#F0F7F0`, fontFamily: `Cairo,sans-serif`, direction: `rtl`, color: THEME.textDark, overflowX: `hidden` }}>
-      <style>{`*{box-sizing:border-box;margin:0;padding:0} body{background:#F0F7F0}`}</style>
-      <header style={{ background: `#fff`, borderBottom: `1.5px solid #D4E8D4`, position: `sticky`, top: 0, zIndex: 50, boxShadow: `0 2px 12px rgba(74,122,74,0.08)` }}>
-        <div style={{ display: `flex`, alignItems: `center`, justifyContent: `space-between`, padding: `12px 16px`, maxWidth: 1200, margin: `0 auto`, gap: 10 }}>
+    <div style={{ minHeight: `100vh`, background: `#FFFBF7`, fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`, direction: `rtl`, color: THEME.textDark, overflowX: `hidden` }}>
+      <style>{`*{box-sizing:border-box;margin:0;padding:0} body{background:#FFFBF7}`}</style>
+      <header style={{ background: `#fff`, borderBottom: `1.5px solid #F5E1EA`, position: `sticky`, top: 0, zIndex: 50, boxShadow: `0 2px 12px rgba(255,79,147,0.08)` }}>
+        <div style={{ display: `flex`, alignItems: `center`, justifyContent: `space-between`, padding: `12px 16px`, maxWidth: 1200, margin: `0 auto`, gap: 10, flexWrap: `wrap` }}>
           <div style={{ display: `flex`, alignItems: `center`, gap: 10, minWidth: 0 }}>
             <CenterLogo s={s} size={40} />
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontFamily: `Amiri,serif`, fontSize: 15, color: `#1A2E1A`, fontWeight: 700, lineHeight: 1.3 }}>{s.centerName}</div>
-              <div style={{ fontSize: 10, color: `#8AAA8A` }}>{s.centerSubtitle}</div>
+              <div style={{ fontFamily: `Amiri,serif`, fontSize: 15, color: `#2B2130`, fontWeight: 700, lineHeight: 1.3 }}>{s.centerName}</div>
+              <div style={{ fontSize: 10, color: `#A8979F` }}>{s.centerSubtitle}</div>
             </div>
           </div>
-          <div style={{ display: `flex`, gap: 6, alignItems: `center` }}>
+          <div style={{ display: `flex`, gap: 6, alignItems: `center`, marginRight: `auto` }}>
             {[
               [`leaderboard`, `🏆 لوحة الشرف`],
               [`levels`, `🎖️ المستويات`],
@@ -58,10 +58,10 @@ export function Board({ slug }) {
                 style={{
                   padding: `8px 12px`,
                   borderRadius: 10,
-                  border: `1.5px solid ${tab === k ? THEME.green : `#D4E8D4`}`,
+                  border: `1.5px solid ${tab === k ? THEME.green : `#F5E1EA`}`,
                   background: tab === k ? THEME.greenPale : `#fff`,
                   color: tab === k ? THEME.green : THEME.textLight,
-                  fontFamily: `Cairo,sans-serif`,
+                  fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
                   fontSize: 12,
                   fontWeight: 700,
                   cursor: `pointer`,
@@ -74,7 +74,7 @@ export function Board({ slug }) {
             <button
               onClick={fullscreen}
               title={`ملء الشاشة`}
-              style={{ width: 36, height: 36, borderRadius: 10, border: `1.5px solid #D4E8D4`, background: `#F0F7F0`, cursor: `pointer`, fontSize: 16 }}
+              style={{ width: 36, height: 36, borderRadius: 10, border: `1.5px solid #F5E1EA`, background: `#FFFBF7`, cursor: `pointer`, fontSize: 16 }}
             >{`⛶`}</button>
           </div>
         </div>

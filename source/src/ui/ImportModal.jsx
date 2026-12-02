@@ -144,7 +144,7 @@ export function ImportModal({ open, onClose, onImport }) {
                   borderRadius: 9,
                   border: `2px solid ${u === e ? THEME.green : THEME.borderCol}`,
                   background: u === e ? THEME.greenPale : THEME.subtleBg,
-                  fontFamily: `Cairo,sans-serif`,
+                  fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
                   fontWeight: 700,
                   fontSize: 13,
                   cursor: `pointer`,

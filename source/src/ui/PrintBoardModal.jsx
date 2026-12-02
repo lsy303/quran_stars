@@ -82,7 +82,7 @@ export function PrintBoardModal({ open, onClose, students, levels, settings }) {
                 borderRadius: 10,
                 border: `2px solid ${s === e ? color : THEME.borderCol}`,
                 background: s === e ? `${color}10` : THEME.subtleBg,
-                fontFamily: `Cairo,sans-serif`,
+                fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
                 fontWeight: 700,
                 fontSize: 13,
                 cursor: `pointer`,
@@ -117,7 +117,7 @@ export function PrintBoardModal({ open, onClose, students, levels, settings }) {
               padding: `10px 13px`,
               border: `1.5px solid ${THEME.borderCol}`,
               borderRadius: 10,
-              fontFamily: `Cairo,sans-serif`,
+              fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
               fontSize: 13,
               color: THEME.textDark,
               background: THEME.subtleBg,
@@ -167,7 +167,7 @@ export function PrintBoardModal({ open, onClose, students, levels, settings }) {
                 fontSize: 13,
                 cursor: `pointer`,
                 color: a === e ? color : THEME.textDark,
-                fontFamily: `Cairo,sans-serif`,
+                fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
               }}
             >
               {`أعلى `}
@@ -230,7 +230,7 @@ export function PrintBoardModal({ open, onClose, students, levels, settings }) {
                   width: 22,
                   height: 22,
                   borderRadius: 6,
-                  background: [THEME.gold, `#888`, `#CD7F32`][t] || THEME.subtleBg,
+                  background: [THEME.gold, THEME.blue, THEME.primary][t] || THEME.subtleBg,
                   color: t < 3 ? `#fff` : THEME.textMid,
                   display: `flex`,
                   alignItems: `center`,
@@ -329,8 +329,8 @@ export function PrintBoardModal({ open, onClose, students, levels, settings }) {
             }).join(``);
             e.document.write(`<!DOCTYPE html><html dir="rtl" lang="ar">
     <head><meta charset="UTF-8">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-    <style>*{box-sizing:border-box;margin:0;padding:0} body{font-family:'Cairo',sans-serif;background:#fff;color:#0F172A;padding:40px;font-size:18px} @media print{body{padding:24px}}</style>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;600;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>*{box-sizing:border-box;margin:0;padding:0} body{font-family:'IBM Plex Sans Arabic','Cairo',sans-serif;background:#fff;color:#0F172A;padding:40px;font-size:18px} @media print{body{padding:24px}}</style>
     </head><body>
       <div style="text-align:center;margin-bottom:36px;border-bottom:4px solid ${color};padding-bottom:28px">
         <div style="font-size:52px;margin-bottom:10px">🏆</div>

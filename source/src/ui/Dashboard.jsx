@@ -237,7 +237,7 @@ export function Dashboard({ students, achievements, levels, categories, tickerMe
           >
             {a.length ? (
               a.slice(0, 7).map((e, t) => {
-                let n = [THEME.gold, `#888B8D`, `#CD7F32`][t] || THEME.subtleBg;
+                let n = [THEME.gold, THEME.blue, THEME.primary][t] || THEME.subtleBg;
                 return (
                   <div
                     key={e.id}

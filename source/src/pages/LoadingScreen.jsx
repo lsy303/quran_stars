@@ -10,12 +10,12 @@ export function LoadingScreen({ text = `جاري التحميل...` }) {
         justifyContent: `center`,
         flexDirection: `column`,
         gap: 16,
-        background: `linear-gradient(160deg,#F0F7F0,#E8F4E8,#F5FAF5)`,
+        background: `linear-gradient(160deg,#FFFBF7,#FFEAF2,#FFF7FA)`,
         direction: `rtl`,
       }}
     >
       <div style={{ fontSize: 52, animation: `spin 1.5s linear infinite` }}>{`⭐`}</div>
-      <div style={{ fontFamily: `Cairo,sans-serif`, fontSize: 16, color: `#4A7A4A`, fontWeight: 700 }}>{text}</div>
+      <div style={{ fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`, fontSize: 16, color: `#FF4F93`, fontWeight: 700 }}>{text}</div>
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );

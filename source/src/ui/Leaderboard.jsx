@@ -8,7 +8,7 @@ export const LEADERBOARD_CSS = `
 @keyframes lb-tw{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.5)}}
 @keyframes lb-twS{0%,100%{opacity:.15;transform:scale(.7) rotate(0deg)}50%{opacity:.9;transform:scale(1.4) rotate(18deg)}}
 @keyframes lb-crownF{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
-@keyframes lb-gG{0%,100%{box-shadow:0 0 16px rgba(201,168,76,.4)}50%{box-shadow:0 0 32px rgba(201,168,76,.7)}}
+@keyframes lb-gG{0%,100%{box-shadow:0 0 16px rgba(255,190,26,.4)}50%{box-shadow:0 0 32px rgba(255,190,26,.7)}}
 @keyframes lb-gS{0%,100%{box-shadow:0 0 12px rgba(120,160,220,.3)}50%{box-shadow:0 0 24px rgba(120,160,220,.6)}}
 @keyframes lb-gB{0%,100%{box-shadow:0 0 10px rgba(180,100,40,.25)}50%{box-shadow:0 0 20px rgba(180,100,40,.5)}}
 @keyframes lb-dr{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
@@ -50,71 +50,69 @@ export function Leaderboard({ students, levels, tickerMessages, settings, achiev
   let c = s.slice(0, 3);
   let l = [
     {
-      bg: `linear-gradient(180deg,#5B7FBF,#3A5FA0,#2A4A85)`,
-      border: `rgba(91,127,191,.4)`,
-      avBorder: `#7B9FCC`,
-      avBg: `linear-gradient(135deg,#E8F0FA,#C8D8F0)`,
-      badgeBg: `linear-gradient(135deg,#7B9FCC,#4A6FA5)`,
+      bg: `linear-gradient(180deg,#6FD0FA,#2BB3EC,#1494CF)`,
+      border: `rgba(27,167,224,.4)`,
+      avBorder: `#4FC3F7`,
+      avBg: `linear-gradient(135deg,#EAF7FE,#CDEEFD)`,
+      badgeBg: `linear-gradient(135deg,#4FC3F7,#1BA7E0)`,
       avClass: `lb-av2`,
       minH: 105,
     },
     {
-      bg: `linear-gradient(180deg,#C9A84C,#A8842A,#8A6510)`,
-      border: `rgba(201,168,76,.5)`,
-      avBorder: `#C9A84C`,
-      avBg: `linear-gradient(135deg,#FFF8E8,#FDE8A0)`,
-      badgeBg: `linear-gradient(135deg,#FFD700,#C9A84C)`,
+      bg: `linear-gradient(180deg,#FFD54A,#FFBE1A,#F5A000)`,
+      border: `rgba(255,201,60,.6)`,
+      avBorder: `#F5A800`,
+      avBg: `linear-gradient(135deg,#FFFBE6,#FFEAA0)`,
+      badgeBg: `linear-gradient(135deg,#FFD700,#F5A800)`,
       avClass: `lb-av1`,
       minH: 140,
     },
     {
-      bg: `linear-gradient(180deg,#C47A3A,#A05A20,#7A3E10)`,
-      border: `rgba(196,122,58,.4)`,
-      avBorder: `#C47A3A`,
-      avBg: `linear-gradient(135deg,#FDF0E0,#F5D8A8)`,
-      badgeBg: `linear-gradient(135deg,#CD7F32,#9A5A18)`,
+      bg: `linear-gradient(180deg,#FF8DBA,#FF5C9A,#EC3F82)`,
+      border: `rgba(255,79,147,.4)`,
+      avBorder: `#FF5C9A`,
+      avBg: `linear-gradient(135deg,#FFF0F6,#FFD3E5)`,
+      badgeBg: `linear-gradient(135deg,#FF7AB0,#FF4F93)`,
       avClass: `lb-av3`,
       minH: 85,
     },
   ];
   let u = [`🥇`, `🥈`, `🥉`];
   let d = [c[1], c[0], c[2]];
-  let f = [l[1], l[0], l[2]];
-  u[1];
-  u[0];
-  u[2];
+  // الترتيب على المنصة: الثانية يميناً، الأولى في الوسط، الثالثة يساراً
+  let f = [l[0], l[1], l[2]];
   let p = [2, 1, 3];
   let m = (e) => {
     switch (e) {
       case 1:
         return {
-          bg: `linear-gradient(135deg,rgba(201,168,76,.08),rgba(201,168,76,.02))`,
-          border: `rgba(201,168,76,.28)`,
-          iconBg: `linear-gradient(135deg,#C9A84C,#A07830)`,
-          barColor: `linear-gradient(90deg,#C9A84C,#FFD700)`,
-          numColor: `#A07830`,
-          badgeBg: `rgba(201,168,76,.12)`,
-          badgeColor: `#8B6914`,
+          bg: `linear-gradient(135deg,rgba(255,201,60,.16),rgba(255,201,60,.04))`,
+          border: `rgba(255,190,26,.45)`,
+          iconBg: `linear-gradient(135deg,#FFD54A,#F5A800)`,
+          barColor: `linear-gradient(90deg,#F5A800,#FFD700)`,
+          numColor: `#B07800`,
+          badgeBg: `rgba(255,201,60,.2)`,
+          badgeColor: `#8A5D00`,
         };
       case 2:
         return {
-          bg: `linear-gradient(135deg,rgba(91,127,191,.07),rgba(91,127,191,.02))`,
-          border: `rgba(91,127,191,.22)`,
-          iconBg: `linear-gradient(135deg,#7B9FCC,#4A6FA5)`,
-          barColor: `linear-gradient(90deg,#7B9FCC,#A0C0F0)`,
-          numColor: `#4A6FA5`,
-          badgeBg: `rgba(91,127,191,.1)`,
-          badgeColor: `#3A5FA0`,
+          bg: `linear-gradient(135deg,rgba(79,195,247,.14),rgba(79,195,247,.03))`,
+          border: `rgba(27,167,224,.22)`,
+          iconBg: `linear-gradient(135deg,#4FC3F7,#1BA7E0)`,
+          barColor: `linear-gradient(90deg,#1BA7E0,#4FC3F7)`,
+          numColor: `#1BA7E0`,
+          badgeBg: `rgba(27,167,224,.1)`,
+          badgeColor: `#0B85BD`,
         };
       case 3:
         return {
-          bg: `linear-gradient(135deg,rgba(196,122,58,.07),rgba(196,122,58,.02))`,
-          border: `rgba(196,122,58,.22)`,
-          iconBg: `linear-gradient(135deg,#C47A3A,#9A5A18)`,
-          barColor: `linear-gradient(90deg,#C47A3A,#E8A060)`,
-          numColor: `#9A5A18`,
-          badgeBg: `rgba(196,122,58,.1)`,
-          badgeColor: `#7A3E10`,
+          bg: `linear-gradient(135deg,rgba(255,79,147,.1),rgba(255,79,147,.02))`,
+          border: `rgba(255,79,147,.25)`,
+          iconBg: `linear-gradient(135deg,#FF7AB0,#FF4F93)`,
+          barColor: `linear-gradient(90deg,#FF4F93,#FF9CC4)`,
+          numColor: `#E0357A`,
+          badgeBg: `rgba(255,79,147,.1)`,
+          badgeColor: `#C2185B`,
         };
       default:
         return {
@@ -140,7 +138,7 @@ export function Leaderboard({ students, levels, tickerMessages, settings, achiev
       {settings?.bestGroup && (
         <div
           style={{
-            background: `linear-gradient(135deg,#FDF3DC,#F5E6B8)`,
+            background: `linear-gradient(135deg,#FFF4CC,#FFEFB0)`,
             border: `2px solid ${THEME.gold}`,
             borderRadius: 16,
             padding: `18px 20px`,
@@ -172,7 +170,7 @@ export function Leaderboard({ students, levels, tickerMessages, settings, achiev
               justifyContent: `center`,
               fontSize: 26,
               flexShrink: 0,
-              boxShadow: `0 4px 14px rgba(201,168,76,0.4)`,
+              boxShadow: `0 4px 14px rgba(255,190,26,0.4)`,
             }}
           >{`🏆`}</div>
           <div>
@@ -232,76 +230,76 @@ export function Leaderboard({ students, levels, tickerMessages, settings, achiev
           viewBox={`0 0 360 400`}
           preserveAspectRatio={`xMidYMid slice`}
         >
-          <g className={`lb-a1`} fill={`#C9A84C`}>
+          <g className={`lb-a1`} fill={`#F5A800`}>
             <path d={`M25,32 L27,25 L29,32 L36,34 L29,36 L27,43 L25,36 L18,34Z`} />
           </g>
-          <g className={`lb-a2`} fill={`#C9A84C`}>
+          <g className={`lb-a2`} fill={`#F5A800`}>
             <path d={`M328,42 L330,36 L332,42 L338,44 L332,46 L330,52 L328,46 L322,44Z`} />
           </g>
-          <g className={`lb-a3`} fill={`#E8C85A`}>
+          <g className={`lb-a3`} fill={`#FFC93C`}>
             <path d={`M15,180 L17,174 L19,180 L25,182 L19,184 L17,190 L15,184 L9,182Z`} />
           </g>
-          <g className={`lb-a4`} fill={`#C9A84C`}>
+          <g className={`lb-a4`} fill={`#F5A800`}>
             <path d={`M337,188 L339,182 L341,188 L347,190 L341,192 L339,198 L337,192 L331,190Z`} />
           </g>
-          <g className={`lb-a5`} fill={`#E8C85A`}>
+          <g className={`lb-a5`} fill={`#FFC93C`}>
             <path d={`M22,300 L24,294 L26,300 L32,302 L26,304 L24,310 L22,304 L16,302Z`} />
           </g>
-          <g className={`lb-a6`} fill={`#C9A84C`}>
+          <g className={`lb-a6`} fill={`#F5A800`}>
             <path d={`M332,295 L334,290 L336,295 L341,297 L336,299 L334,304 L332,299 L327,297Z`} />
           </g>
-          <g className={`lb-a7`} fill={`#E8C85A`}>
+          <g className={`lb-a7`} fill={`#FFC93C`}>
             <path d={`M68,22 L69,19 L70,22 L73,23 L70,24 L69,27 L68,24 L65,23Z`} />
           </g>
-          <g className={`lb-a8`} fill={`#C9A84C`}>
+          <g className={`lb-a8`} fill={`#F5A800`}>
             <path d={`M288,18 L289,15 L290,18 L293,19 L290,20 L289,23 L288,20 L285,19Z`} />
           </g>
-          <g className={`lb-a9`} fill={`#E8C85A`}>
+          <g className={`lb-a9`} fill={`#FFC93C`}>
             <path d={`M52,108 L53,105 L54,108 L57,109 L54,110 L53,113 L52,110 L49,109Z`} />
           </g>
-          <g className={`lb-a10`} fill={`#C9A84C`}>
+          <g className={`lb-a10`} fill={`#F5A800`}>
             <path d={`M303,112 L304,109 L305,112 L308,113 L305,114 L304,117 L303,114 L300,113Z`} />
           </g>
-          <g className={`lb-a11`} fill={`#E8C85A`}>
+          <g className={`lb-a11`} fill={`#FFC93C`}>
             <path d={`M120,58 L121,56 L122,58 L124,59 L122,60 L121,62 L120,60 L118,59Z`} />
           </g>
-          <g className={`lb-a12`} fill={`#C9A84C`}>
+          <g className={`lb-a12`} fill={`#F5A800`}>
             <path d={`M238,54 L239,52 L240,54 L242,55 L240,56 L239,58 L238,56 L236,55Z`} />
           </g>
-          <g className={`lb-a3`} fill={`#E8C85A`}>
+          <g className={`lb-a3`} fill={`#FFC93C`}>
             <path d={`M88,148 L89,146 L90,148 L92,149 L90,150 L89,152 L88,150 L86,149Z`} />
           </g>
-          <g className={`lb-a6`} fill={`#C9A84C`}>
+          <g className={`lb-a6`} fill={`#F5A800`}>
             <path d={`M268,143 L269,141 L270,143 L272,144 L270,145 L269,147 L268,145 L266,144Z`} />
           </g>
-          <g className={`lb-a2`} fill={`#E8C85A`}>
+          <g className={`lb-a2`} fill={`#FFC93C`}>
             <path d={`M138,345 L139,343 L140,345 L142,346 L140,347 L139,349 L138,347 L136,346Z`} />
           </g>
-          <g className={`lb-a9`} fill={`#C9A84C`}>
+          <g className={`lb-a9`} fill={`#F5A800`}>
             <path d={`M222,340 L223,338 L224,340 L226,341 L224,342 L223,344 L222,342 L220,341Z`} />
           </g>
-          <g className={`lb-a5`} fill={`#E8C85A`}>
+          <g className={`lb-a5`} fill={`#FFC93C`}>
             <path d={`M178,8 L179,6 L180,8 L182,9 L180,10 L179,12 L178,10 L176,9Z`} />
           </g>
-          <g className={`lb-a1`} fill={`#C9A84C`}>
+          <g className={`lb-a1`} fill={`#F5A800`}>
             <path d={`M40,232 L41,230 L42,232 L44,233 L42,234 L41,236 L40,234 L38,233Z`} />
           </g>
-          <g className={`lb-a4`} fill={`#E8C85A`}>
+          <g className={`lb-a4`} fill={`#FFC93C`}>
             <path d={`M318,228 L319,226 L320,228 L322,229 L320,230 L319,232 L318,230 L316,229Z`} />
           </g>
-          <circle cx={`178`} cy={`7`} r={`2.5`} fill={`#C9A84C`} className={`lb-a3`} />
-          <circle cx={`8`} cy={`82`} r={`2`} fill={`#E8C85A`} className={`lb-a6`} />
-          <circle cx={`352`} cy={`86`} r={`2`} fill={`#C9A84C`} className={`lb-a9`} />
-          <circle cx={`8`} cy={`335`} r={`2.5`} fill={`#E8C85A`} className={`lb-a2`} />
-          <circle cx={`352`} cy={`328`} r={`2`} fill={`#C9A84C`} className={`lb-a7`} />
-          <circle cx={`108`} cy={`7`} r={`1.5`} fill={`#C9A84C`} className={`lb-a11`} />
-          <circle cx={`252`} cy={`9`} r={`1.5`} fill={`#E8C85A`} className={`lb-a1`} />
+          <circle cx={`178`} cy={`7`} r={`2.5`} fill={`#F5A800`} className={`lb-a3`} />
+          <circle cx={`8`} cy={`82`} r={`2`} fill={`#FFC93C`} className={`lb-a6`} />
+          <circle cx={`352`} cy={`86`} r={`2`} fill={`#F5A800`} className={`lb-a9`} />
+          <circle cx={`8`} cy={`335`} r={`2.5`} fill={`#FFC93C`} className={`lb-a2`} />
+          <circle cx={`352`} cy={`328`} r={`2`} fill={`#F5A800`} className={`lb-a7`} />
+          <circle cx={`108`} cy={`7`} r={`1.5`} fill={`#F5A800`} className={`lb-a11`} />
+          <circle cx={`252`} cy={`9`} r={`1.5`} fill={`#FFC93C`} className={`lb-a1`} />
           <line
             x1={`0`}
             y1={`90`}
             x2={`360`}
             y2={`90`}
-            stroke={`rgba(201,168,76,0.06)`}
+            stroke={`rgba(255,190,26,0.06)`}
             strokeWidth={`0.5`}
           />
         </svg>
@@ -329,10 +327,10 @@ export function Leaderboard({ students, levels, tickerMessages, settings, achiev
                 position: `absolute`,
                 top: 0,
                 left: 0,
-                filter: `drop-shadow(0 5px 16px rgba(74,122,191,0.2))`,
+                filter: `drop-shadow(0 5px 16px rgba(27,167,224,0.2))`,
               }}
             >
-              <ellipse cx={`150`} cy={`92`} rx={`118`} ry={`5`} fill={`rgba(74,122,191,0.07)`} />
+              <ellipse cx={`150`} cy={`92`} rx={`118`} ry={`5`} fill={`rgba(27,167,224,0.07)`} />
               <path
                 d={`M30,75 Q10,75 10,58 Q10,44 24,42 Q22,20 45,16 Q58,5 80,12 Q90,4 108,8 Q120,0 140,6 Q155,0 172,8 Q188,2 205,10 Q222,4 238,14 Q258,8 272,22 Q290,22 290,40 Q298,44 297,58 Q296,76 275,76 Z`}
                 fill={`#FFFFFF`}
@@ -341,10 +339,10 @@ export function Leaderboard({ students, levels, tickerMessages, settings, achiev
               />
               <path
                 d={`M60,30 Q90,18 130,20 Q165,18 200,28 Q175,16 140,14 Q105,12 70,24 Z`}
-                fill={`rgba(74,122,191,0.05)`}
+                fill={`rgba(27,167,224,0.05)`}
               />
-              <text x={`32`} y={`55`} fontSize={`11`} fill={`rgba(74,122,191,0.28)`}>{`✦`}</text>
-              <text x={`258`} y={`52`} fontSize={`10`} fill={`rgba(74,122,191,0.22)`}>{`✦`}</text>
+              <text x={`32`} y={`55`} fontSize={`11`} fill={`rgba(27,167,224,0.28)`}>{`✦`}</text>
+              <text x={`258`} y={`52`} fontSize={`10`} fill={`rgba(27,167,224,0.22)`}>{`✦`}</text>
             </svg>
             <div
               style={{
@@ -362,7 +360,7 @@ export function Leaderboard({ students, levels, tickerMessages, settings, achiev
               <div
                 style={{
                   fontSize: 9,
-                  color: `rgba(74,122,191,0.6)`,
+                  color: `rgba(27,167,224,0.6)`,
                   letterSpacing: 3,
                   marginBottom: 5,
                 }}
@@ -428,7 +426,7 @@ export function Leaderboard({ students, levels, tickerMessages, settings, achiev
                       style={{
                         fontSize: 30,
                         marginBottom: 4,
-                        filter: `drop-shadow(0 2px 10px rgba(201,168,76,.6))`,
+                        filter: `drop-shadow(0 2px 10px rgba(255,190,26,.6))`,
                       }}
                     >{`👑`}</div>
                   )}

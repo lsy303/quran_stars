@@ -6,7 +6,14 @@ import { THEME } from "../ui/constants";
 import { confirmDialog, alertDialog } from "../ui/dialogs";
 import { boardUrl, fmtDate } from "./CenterAdminModal";
 import { LoadingScreen } from "./LoadingScreen";
-import { APP_NAME } from "../config";
+import { APP_NAME, DEFAULT_COUNTRY_CODE } from "../config";
+
+// تحويل رقم المركز لصيغة واتساب: 8 أرقام بحرينية تأخذ مفتاح 973
+const waNumber = (p) => {
+  let d = String(p || ``).replace(/\D/g, ``).replace(/^00/, ``);
+  if (d.length === 8) d = DEFAULT_COUNTRY_CODE + d;
+  return d;
+};
 
 const DAY = 86400000;
 const card = {
@@ -15,7 +22,7 @@ const card = {
   borderRadius: 14,
   padding: 16,
   marginBottom: 12,
-  boxShadow: `0 2px 10px rgba(74,122,74,0.06)`,
+  boxShadow: `0 2px 10px rgba(255,79,147,0.06)`,
 };
 const small = { fontSize: 12, padding: `6px 11px` };
 
@@ -56,7 +63,7 @@ export function Admin({ onSignOut }) {
 
   if (!centers) return <LoadingScreen />;
   if (centers.__error)
-    return <div style={{ padding: 40, fontFamily: `Cairo,sans-serif`, direction: `rtl` }}>{`لا توجد صلاحية: ${centers.__error}`}</div>;
+    return <div style={{ padding: 40, fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`, direction: `rtl` }}>{`لا توجد صلاحية: ${centers.__error}`}</div>;
 
   const list = Object.entries(centers)
     .map(([cid, info]) => ({ cid, ...info }))
@@ -108,9 +115,9 @@ export function Admin({ onSignOut }) {
   };
 
   return (
-    <div style={{ minHeight: `100vh`, background: `#F0F7F0`, fontFamily: `Cairo,sans-serif`, direction: `rtl`, color: THEME.textDark }}>
+    <div style={{ minHeight: `100vh`, background: `#FFFBF7`, fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`, direction: `rtl`, color: THEME.textDark }}>
       <style>{`*{box-sizing:border-box;margin:0;padding:0}`}</style>
-      <header style={{ background: `#fff`, borderBottom: `1.5px solid #D4E8D4`, padding: `14px 16px` }}>
+      <header style={{ background: `#fff`, borderBottom: `1.5px solid #F5E1EA`, padding: `14px 16px` }}>
         <div style={{ maxWidth: 1000, margin: `0 auto`, display: `flex`, justifyContent: `space-between`, alignItems: `center`, gap: 10 }}>
           <div style={{ fontWeight: 900, fontSize: 17 }}>{`👑 لوحة المالكة — ${APP_NAME}`}</div>
           <div style={{ display: `flex`, gap: 8 }}>
@@ -135,7 +142,7 @@ export function Admin({ onSignOut }) {
                 marginBottom: 0,
                 cursor: `pointer`,
                 textAlign: `right`,
-                fontFamily: `Cairo,sans-serif`,
+                fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
                 border: `1.5px solid ${filter === k ? THEME.green : THEME.borderCol}`,
               }}
             >
@@ -162,7 +169,7 @@ export function Admin({ onSignOut }) {
               <div>
                 {`📱 `}
                 {c.phone ? (
-                  <a href={`https://wa.me/${c.phone.replace(/\D/g, ``).replace(/^0/, `966`)}`} target={`_blank`} rel={`noreferrer`} style={{ color: THEME.green, direction: `ltr`, display: `inline-block` }}>
+                  <a href={`https://wa.me/${waNumber(c.phone)}`} target={`_blank`} rel={`noreferrer`} style={{ color: THEME.green, direction: `ltr`, display: `inline-block` }}>
                     {c.phone}
                   </a>
                 ) : (
@@ -173,13 +180,13 @@ export function Admin({ onSignOut }) {
             </div>
             <div style={{ display: `flex`, gap: 6, flexWrap: `wrap`, alignItems: `center` }}>
               <Btn style={small} onClick={() => extend(c, 30, `لمدة شهر`)}>{`+ شهر`}</Btn>
-              <Btn style={small} onClick={() => extend(c, 91, `لمدة 3 أشهر`)}>{`+ 3 أشهر`}</Btn>
+              <Btn style={small} onClick={() => extend(c, 122, `لمدة 4 أشهر (فصل)`)}>{`+ 4 أشهر`}</Btn>
               <Btn variant={`gold`} style={small} onClick={() => extend(c, 365, `لمدة سنة`)}>{`+ سنة`}</Btn>
               <input
                 type={`date`}
                 value={dates[c.cid] || ``}
                 onChange={(e) => setDates((d) => ({ ...d, [c.cid]: e.target.value }))}
-                style={{ padding: `5px 8px`, borderRadius: 8, border: `1.5px solid ${THEME.borderCol}`, fontFamily: `Cairo,sans-serif`, fontSize: 12 }}
+                style={{ padding: `5px 8px`, borderRadius: 8, border: `1.5px solid ${THEME.borderCol}`, fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`, fontSize: 12 }}
               />
               <Btn variant={`ghost`} style={small} disabled={!dates[c.cid]} onClick={() => setDate(c)}>{`تعيين التاريخ`}</Btn>
               <Btn variant={`danger`} style={small} onClick={() => toggleSuspend(c)}>{c.status === `suspended` ? `▶️ إعادة تفعيل` : `⏸️ إيقاف`}</Btn>
@@ -251,7 +258,7 @@ function LegacyMigration({ centers, say }) {
             <select
               value={target}
               onChange={(e) => setTarget(e.target.value)}
-              style={{ padding: `8px 10px`, borderRadius: 10, border: `1.5px solid ${THEME.borderCol}`, fontFamily: `Cairo,sans-serif`, fontSize: 13, minWidth: 200 }}
+              style={{ padding: `8px 10px`, borderRadius: 10, border: `1.5px solid ${THEME.borderCol}`, fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`, fontSize: 13, minWidth: 200 }}
             >
               <option value={``}>{`— اختاري المركز —`}</option>
               {centers.map((c) => (

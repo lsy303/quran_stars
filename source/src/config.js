@@ -16,9 +16,17 @@ export const APP_NAME = `لوحة النجوم`;
 // مدة الفترة التجريبية بالأيام
 export const TRIAL_DAYS = 7;
 
-// رقم واتساب للتواصل بخصوص الاشتراك (بالصيغة الدولية بدون + أو أصفار، مثال: 9665XXXXXXXX)
-// اتركيه فارغاً لإخفاء زر الواتساب
-export const SUPPORT_WHATSAPP = ``;
+// رقم واتساب للتواصل والتسجيل (بالصيغة الدولية بدون + أو أصفار)
+export const SUPPORT_WHATSAPP = `97336777179`;
+export const SUPPORT_WHATSAPP_DISPLAY = `+973 3677 7179`;
+
+// حساب سُحُب (الجهة المطوّرة)
+export const MAKER_NAME = `سُحُب`;
+export const MAKER_HANDLE = `@suhub.apps`;
+export const MAKER_URL = `https://instagram.com/suhub.apps`;
+
+// مفتاح الدولة الافتراضي لأرقام المراكز (البحرين)
+export const DEFAULT_COUNTRY_CODE = `973`;
 
 // نص يظهر للمراكز عن طريقة الاشتراك والتحويل
 export const SUBSCRIPTION_NOTE = `لتفعيل الاشتراك: حوّلي قيمة الاشتراك ثم تواصلي معنا لإرسال إيصال التحويل، وسيتم التفعيل خلال يوم عمل.`;

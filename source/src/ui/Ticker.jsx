@@ -21,8 +21,8 @@ export function Ticker({ messages }) {
   return (
     <div
       style={{
-        background: `linear-gradient(135deg,#FDF3DC,#F5E6B8)`,
-        border: `1.5px solid #C9A84C`,
+        background: `linear-gradient(135deg,#FFF4CC,#FFEFB0)`,
+        border: `1.5px solid #F5A800`,
         borderRadius: 16,
         padding: `14px 20px`,
         marginBottom: 22,
@@ -47,7 +47,7 @@ export function Ticker({ messages }) {
               width: r === t ? 20 : 6,
               height: 6,
               borderRadius: 10,
-              background: r === t ? `#C9A84C` : `#E8D5A0`,
+              background: r === t ? `#F5A800` : `#FFE08A`,
               transition: `all 0.4s ease`,
               cursor: `pointer`,
             }}

@@ -12,6 +12,9 @@
     "test:rules": "node rules/build-rules.mjs && node rules/test-rules.mjs"
   },
   "dependencies": {
+    "@fontsource/amiri": "^5.3.0",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
+    "@tabler/icons-react": "^3.55.0",
     "firebase": "^13.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

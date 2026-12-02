@@ -53,7 +53,7 @@ export function EditStudentModal({ open, onClose, student, onSave, existingGroup
             padding: `10px 13px`,
             border: `1.5px solid ${THEME.borderCol}`,
             borderRadius: 10,
-            fontFamily: `Cairo,sans-serif`,
+            fontFamily: `'IBM Plex Sans Arabic',Cairo,sans-serif`,
             fontSize: 13,
             color: THEME.textDark,
             background: THEME.subtleBg,

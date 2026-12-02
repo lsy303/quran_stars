@@ -79,8 +79,8 @@ export function Signup({ user, onDone }) {
         <Field label={`اسم المديرة`}>
           <Input value={f.managerName} onChange={(e) => set(`managerName`, e.target.value)} />
         </Field>
-        <Field label={`رقم الجوال`}>
-          <Input value={f.phone} onChange={(e) => set(`phone`, e.target.value)} type={`tel`} dir={`ltr`} placeholder={`05xxxxxxxx`} />
+        <Field label={`رقم الجوال`} hint={`للتواصل بخصوص الاشتراك (واتساب)`}>
+          <Input value={f.phone} onChange={(e) => set(`phone`, e.target.value)} type={`tel`} dir={`ltr`} placeholder={`3xxxxxxx`} />
         </Field>
         <Field
           label={`رابط لوحة النجوم`}
@@ -115,7 +115,7 @@ export function Signup({ user, onDone }) {
         {user ? (
           <LinkBtn onClick={() => signOut()}>{`تسجيل الخروج`}</LinkBtn>
         ) : (
-          <LinkBtn href={`#/`}>{`لديك حساب؟ تسجيل الدخول`}</LinkBtn>
+          <LinkBtn href={`#/login`}>{`لديك حساب؟ تسجيل الدخول`}</LinkBtn>
         )}
       </div>
     </AuthShell>
