@@ -18,6 +18,7 @@ import {
   IconStar,
   IconDots,
   IconGift,
+  IconUserCircle,
 } from "@tabler/icons-react";
 import { DEFAULT_SETTINGS, MAX_ACHIEVEMENTS, THEME, grantedToday } from "../ui/constants";
 import { Btn, CenterLogo, ErrorBanner, Toast } from "../ui/primitives";
@@ -381,6 +382,12 @@ export function CenterApp({ cid, member, info, user, isAdmin, onSignOut }) {
       tone: `gray`,
       action: () => setY(true),
     },
+    {
+      label: `حسابي`,
+      Icon: IconUserCircle,
+      tone: `blue`,
+      action: () => setAdminTab(`account`),
+    },
     isAdmin && {
       label: `لوحة المالكة`,
       Icon: IconCrown,
@@ -661,6 +668,7 @@ export function CenterApp({ cid, member, info, user, isAdmin, onSignOut }) {
         cid={cid}
         info={info}
         user={user}
+        member={member}
         isManager={isManager}
         existingGroups={existingGroups}
         toast={O}

@@ -105,6 +105,17 @@ check(`teacher cannot give herself more groups`, T.write(`/centers/c1/members/t1
 check(`teacher cannot become manager`, T.write(`/centers/c1/members/t1/role`, `manager`), false);
 check(`teacher cannot change slug`, T.update(`/`, { "slugs/hack": `c1`, "centersInfo/c1/slug": `hack` }), false);
 
+// ===== الحساب =====
+check(`teacher renames herself`, T.write(`/centers/c1/members/t1/name`, `أ. هند`), true);
+check(`teacher cannot rename other`, T.write(`/centers/c1/members/m1/name`, `x`), false);
+check(`empty name denied`, T.write(`/centers/c1/members/t1/name`, ``), false);
+check(`email sync must match token`, db.as({ uid: `t1`, token: { email: `new@x.com` } }).write(`/centers/c1/members/t1/email`, `new@x.com`), true);
+check(`email sync mismatch denied`, db.as({ uid: `t1`, token: { email: `new@x.com` } }).write(`/centers/c1/members/t1/email`, `other@x.com`), false);
+check(`owner renames in info`, db.as({ uid: `m1` }).write(`/centersInfo/c1/ownerName`, `لطيفة`), true);
+check(`teacher cannot rename owner`, T.write(`/centersInfo/c1/ownerName`, `x`), false);
+check(`owner cannot change phone`, db.as({ uid: `m1` }).write(`/centersInfo/c1/phone`, `1`), false);
+check(`admin changes phone`, db.as({ uid: `boss` }).write(`/centersInfo/c1/phone`, `33334444`), true);
+
 // ===== رابط العرض العام =====
 check(`public reads slug`, anon(db).read(`/slugs/alnoor`, Date.now()), true);
 check(`public cannot list slugs`, anon(db).read(`/slugs`, Date.now()), false);

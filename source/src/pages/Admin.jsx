@@ -46,6 +46,7 @@ export function Admin({ onSignOut }) {
   const [filter, setFilter] = React.useState(`all`);
   const [toast, setToast] = React.useState({ show: false, msg: ``, type: `success` });
   const [dates, setDates] = React.useState({});
+  const [phoneEdit, setPhoneEdit] = React.useState({});
 
   const say = (msg, type = `success`) => {
     setToast({ show: true, msg, type });
@@ -170,12 +171,41 @@ export function Admin({ onSignOut }) {
               <div>{`👤 ${c.ownerName || `—`} · `}<span style={{ direction: `ltr`, display: `inline-block` }}>{c.ownerEmail}</span></div>
               <div>
                 {`📱 `}
-                {c.phone ? (
-                  <a href={`https://wa.me/${waNumber(c.phone)}`} target={`_blank`} rel={`noreferrer`} style={{ color: THEME.green, direction: `ltr`, display: `inline-block` }}>
-                    {c.phone}
-                  </a>
+                {phoneEdit[c.cid] !== undefined ? (
+                  <span style={{ display: `inline-flex`, gap: 6, alignItems: `center` }}>
+                    <input
+                      value={phoneEdit[c.cid]}
+                      onChange={(e) => setPhoneEdit((p) => ({ ...p, [c.cid]: e.target.value }))}
+                      dir={`ltr`}
+                      style={{ width: 130, padding: `4px 8px`, borderRadius: 8, border: `1.5px solid var(--line)`, fontSize: 12.5 }}
+                    />
+                    <Btn
+                      style={small}
+                      onClick={async () => {
+                        await write(c.cid, { phone: phoneEdit[c.cid].trim() }, `✅ تم تحديث الجوال`);
+                        setPhoneEdit((p) => {
+                          const n = { ...p };
+                          delete n[c.cid];
+                          return n;
+                        });
+                      }}
+                    >{`حفظ`}</Btn>
+                  </span>
                 ) : (
-                  `—`
+                  <>
+                    {c.phone ? (
+                      <a href={`https://wa.me/${waNumber(c.phone)}`} target={`_blank`} rel={`noreferrer`} style={{ color: THEME.green, direction: `ltr`, display: `inline-block` }}>
+                        {c.phone}
+                      </a>
+                    ) : (
+                      `—`
+                    )}
+                    <button
+                      onClick={() => setPhoneEdit((p) => ({ ...p, [c.cid]: c.phone || `` }))}
+                      title={`تعديل الجوال`}
+                      style={{ border: `none`, background: `none`, cursor: `pointer`, fontSize: 13, marginRight: 4 }}
+                    >{`✏️`}</button>
+                  </>
                 )}
               </div>
               <div>{`📅 التسجيل: ${fmtDate(c.createdAt)} · الانتهاء: ${fmtDate(c.expiresAt)}`}</div>

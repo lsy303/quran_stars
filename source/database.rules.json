@@ -25,6 +25,13 @@
         ".read": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid).exists())",
         ".write": "auth != null && !data.exists() && newData.child('ownerUid').val() === auth.uid && newData.child('status').val() === 'trial' && newData.child('expiresAt').val() > now && newData.child('expiresAt').val() <= now + 345600000 && newData.parent().parent().child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager' && !root.child('userCenters/' + auth.uid).exists()",
         ".validate": "newData.hasChildren(['name', 'slug', 'ownerUid', 'status', 'expiresAt', 'createdAt'])",
+        "ownerName": {
+          ".write": "auth != null && data.parent().child('ownerUid').val() === auth.uid",
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+        },
+        "ownerEmail": {
+          ".write": "auth != null && data.parent().child('ownerUid').val() === auth.uid && newData.val() === auth.token.email"
+        },
         "slug": {
           ".write": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager')",
           ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9][a-z0-9-]{2,29}$/)"
@@ -38,7 +45,14 @@
           "$uid": {
             ".read": "auth != null && auth.uid === $uid",
             ".write": "((auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager') && (root.child('centersInfo/' + $cid + '/expiresAt').val() > now && root.child('centersInfo/' + $cid + '/status').val() !== 'suspended') && $uid !== auth.uid) || (!data.exists() && auth != null && $uid === auth.uid && newData.child('role').val() === 'manager' && (auth != null && !root.child('centersInfo/' + $cid).exists() && newData.parent().parent().parent().parent().child('centersInfo/' + $cid + '/ownerUid').val() === auth.uid))",
-            ".validate": "!newData.exists() || (newData.hasChildren(['role', 'name', 'email']) && (newData.child('role').val() === 'manager' || newData.child('role').val() === 'teacher'))"
+            ".validate": "!newData.exists() || (newData.hasChildren(['role', 'name', 'email']) && (newData.child('role').val() === 'manager' || newData.child('role').val() === 'teacher'))",
+            "name": {
+              ".write": "auth != null && auth.uid === $uid && data.exists()",
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+            },
+            "email": {
+              ".write": "auth != null && auth.uid === $uid && data.exists() && newData.val() === auth.token.email"
+            }
           }
         },
         "settings": {

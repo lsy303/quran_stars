@@ -1,6 +1,6 @@
 import * as React from "react";
 import { onAuth, signOut, dbListen } from "./backend";
-import { loadSession, centerState } from "./data";
+import { loadSession, centerState, syncEmail } from "./data";
 import { DialogHost } from "./ui/dialogs";
 import { Login } from "./pages/Login";
 import { Landing } from "./pages/Landing";
@@ -68,6 +68,11 @@ function Main() {
   const cid = session?.cid;
   const info = useLive(cid ? `centersInfo/${cid}` : null, session?.info);
   const member = useLive(cid && user ? `centers/${cid}/members/${user.uid}` : null, session?.member);
+
+  React.useEffect(() => {
+    if (cid && user?.email && member?.email && member.email !== user.email)
+      syncEmail(cid, user.uid, user.email, info?.ownerUid === user.uid).catch((e) => console.warn(`[syncEmail]`, e));
+  }, [cid, user?.email, member?.email, info?.ownerUid]);
 
   const logout = async () => {
     await signOut();

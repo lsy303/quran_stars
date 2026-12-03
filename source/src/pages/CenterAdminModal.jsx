@@ -2,8 +2,8 @@ import * as React from "react";
 import { Modal, Btn, Input } from "../ui/primitives";
 import { THEME } from "../ui/constants";
 import { confirmDialog } from "../ui/dialogs";
-import { useMembers, addMember, updateMember, removeMember, memberGroupsMap, changeSlug, SLUG_RE, centerState } from "../data";
-import { createStaffAccount, errorText } from "../backend";
+import { useMembers, addMember, updateMember, removeMember, memberGroupsMap, changeSlug, SLUG_RE, centerState, updateOwnName } from "../data";
+import { createStaffAccount, errorText, changeEmail, changePassword } from "../backend";
 import { SUBSCRIPTION_NOTE, SUPPORT_WHATSAPP } from "../config";
 
 export const boardUrl = (slug) => `${location.origin}${location.pathname}#/b/${slug}`;
@@ -283,14 +283,122 @@ export function SubscriptionInfo({ info }) {
   );
 }
 
-export function CenterAdminModal({ tab, onTab, onClose, cid, info, user, isManager, existingGroups, toast }) {
+const pwErr = (e) => (/invalid-credential|wrong-password/.test(e?.code || ``) ? `كلمة المرور الحالية غير صحيحة` : errorText(e));
+
+// حسابي: الاسم، البريد، كلمة المرور (لكل مستخدم)
+function AccountTab({ cid, info, user, member, toast }) {
+  const isOwner = info?.ownerUid === user.uid;
+  const [name, setName] = React.useState(member?.name || ``);
+  const [nameBusy, setNameBusy] = React.useState(false);
+  const [em, setEm] = React.useState({ email: ``, pw: ``, err: ``, sent: ``, busy: false });
+  const [pw, setPw] = React.useState({ cur: ``, next: ``, next2: ``, err: ``, busy: false });
+
+  const saveName = async () => {
+    const n = name.trim();
+    if (!n) return toast(`⚠️ اكتبي الاسم`, `error`);
+    setNameBusy(true);
+    try {
+      await updateOwnName(cid, user.uid, n, isOwner);
+      toast(`✅ تم تحديث الاسم`);
+    } catch (e) {
+      toast(`⚠️ ${errorText(e)}`, `error`);
+    }
+    setNameBusy(false);
+  };
+  const sendEmail = async () => {
+    const e2 = em.email.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(e2)) return setEm((s) => ({ ...s, err: `اكتبي بريداً صحيحاً`, sent: `` }));
+    if (e2 === user.email) return setEm((s) => ({ ...s, err: `هذا هو بريدك الحالي`, sent: `` }));
+    if (!em.pw) return setEm((s) => ({ ...s, err: `اكتبي كلمة المرور الحالية للتأكيد`, sent: `` }));
+    setEm((s) => ({ ...s, busy: true, err: ``, sent: `` }));
+    try {
+      await changeEmail(em.pw, e2);
+      setEm({ email: ``, pw: ``, err: ``, sent: e2, busy: false });
+    } catch (e) {
+      setEm((s) => ({ ...s, busy: false, err: pwErr(e) }));
+    }
+  };
+  const savePw = async () => {
+    if (!pw.cur || pw.next.length < 6) return setPw((s) => ({ ...s, err: `اكتبي كلمة المرور الحالية، وجديدة من 6 أحرف على الأقل` }));
+    if (pw.next !== pw.next2) return setPw((s) => ({ ...s, err: `كلمتا المرور الجديدتان غير متطابقتين` }));
+    setPw((s) => ({ ...s, busy: true, err: `` }));
+    try {
+      await changePassword(pw.cur, pw.next);
+      setPw({ cur: ``, next: ``, next2: ``, err: ``, busy: false });
+      toast(`🔒 تم تغيير كلمة المرور`);
+    } catch (e) {
+      setPw((s) => ({ ...s, busy: false, err: pwErr(e) }));
+    }
+  };
+  const errBox = (t) => t && <div style={{ color: THEME.danger, fontSize: 12.5, fontWeight: 600, marginTop: 8 }}>{t}</div>;
+  const title = (t) => <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 12, color: `var(--ink)` }}>{t}</div>;
+  return (
+    <div>
+      <div style={box}>
+        {title(`👤 الاسم`)}
+        <div style={{ display: `flex`, gap: 8 }}>
+          <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+          <Btn onClick={saveName} disabled={nameBusy || name.trim() === (member?.name || ``)} style={{ whiteSpace: `nowrap` }}>{nameBusy ? `...` : `حفظ`}</Btn>
+        </div>
+        {isOwner && <div style={{ fontSize: 11.5, color: `var(--ink-3)`, marginTop: 6 }}>{`يظهر أيضاً كاسم المديرة في بيانات الاشتراك`}</div>}
+      </div>
+
+      <div style={box}>
+        {title(`📧 البريد الإلكتروني`)}
+        <div style={{ fontSize: 13, color: `var(--ink-2)`, marginBottom: 10 }}>
+          {`الحالي: `}
+          <span style={{ direction: `ltr`, display: `inline-block`, fontWeight: 700 }}>{user.email}</span>
+        </div>
+        <div style={{ marginBottom: 8 }}>
+          <label style={label}>{`البريد الجديد`}</label>
+          <Input value={em.email} onChange={(e) => setEm((s) => ({ ...s, email: e.target.value, err: `` }))} type={`email`} dir={`ltr`} autoComplete={`off`} />
+        </div>
+        <div style={{ marginBottom: 10 }}>
+          <label style={label}>{`كلمة المرور الحالية`}</label>
+          <Input value={em.pw} onChange={(e) => setEm((s) => ({ ...s, pw: e.target.value, err: `` }))} type={`password`} dir={`ltr`} autoComplete={`current-password`} />
+        </div>
+        <Btn variant={`ghost`} onClick={sendEmail} disabled={em.busy}>{em.busy ? `جاري الإرسال...` : `إرسال رابط التأكيد`}</Btn>
+        {errBox(em.err)}
+        {em.sent && (
+          <div style={{ fontSize: 12.5, color: `#0F6B3E`, background: `var(--green-50)`, borderRadius: 10, padding: `9px 12px`, marginTop: 10, lineHeight: 1.8 }}>
+            {`📨 أرسلنا رابط تأكيد إلى `}
+            <span style={{ direction: `ltr`, display: `inline-block`, fontWeight: 700 }}>{em.sent}</span>
+            {`. اضغطي عليه ليتغير بريدك، ثم سجّلي الدخول بالبريد الجديد. (تحققي من البريد غير المرغوب)`}
+          </div>
+        )}
+      </div>
+
+      <div style={{ ...box, marginBottom: 0 }}>
+        {title(`🔒 كلمة المرور`)}
+        {[
+          [`cur`, `كلمة المرور الحالية`, `current-password`],
+          [`next`, `كلمة المرور الجديدة`, `new-password`],
+          [`next2`, `تأكيد كلمة المرور الجديدة`, `new-password`],
+        ].map(([k, t, ac]) => (
+          <div key={k} style={{ marginBottom: 8 }}>
+            <label style={label}>{t}</label>
+            <Input value={pw[k]} onChange={(e) => setPw((s) => ({ ...s, [k]: e.target.value, err: `` }))} type={`password`} dir={`ltr`} autoComplete={ac} />
+          </div>
+        ))}
+        <Btn variant={`ghost`} onClick={savePw} disabled={pw.busy} style={{ marginTop: 4 }}>{pw.busy ? `...` : `تغيير كلمة المرور`}</Btn>
+        {errBox(pw.err)}
+      </div>
+    </div>
+  );
+}
+
+export function CenterAdminModal({ tab, onTab, onClose, cid, info, user, member, isManager, existingGroups, toast }) {
   const tabs = isManager
     ? [
         [`members`, `👩‍🏫 المعلمات`],
         [`link`, `🔗 رابط اللوحة`],
         [`subscription`, `💳 الاشتراك`],
+        [`account`, `👤 حسابي`],
       ]
-    : [[`link`, `🔗 رابط اللوحة`]];
+    : [
+        [`link`, `🔗 رابط اللوحة`],
+        [`account`, `👤 حسابي`],
+      ];
   return (
     <Modal open={!!tab} onClose={onClose} title={`إدارة المركز`} wide>
       {tabs.length > 1 && (
@@ -321,6 +429,7 @@ export function CenterAdminModal({ tab, onTab, onClose, cid, info, user, isManag
       {tab === `members` && isManager && <MembersTab cid={cid} user={user} existingGroups={existingGroups} toast={toast} />}
       {tab === `link` && <LinkTab cid={cid} info={info} isManager={isManager} toast={toast} />}
       {tab === `subscription` && isManager && <SubscriptionInfo info={info} />}
+      {tab === `account` && <AccountTab key={member?.name} cid={cid} info={info} user={user} member={member} toast={toast} />}
     </Modal>
   );
 }

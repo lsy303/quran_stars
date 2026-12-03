@@ -336,6 +336,19 @@ export async function updateMember(cid, uid, patch) {
   for (const [k, v] of Object.entries(patch)) u[`centers/${cid}/members/${uid}/${k}`] = v === undefined ? null : clean(v);
   await dbUpdate(u);
 }
+// تعديل الاسم: سجل المستخدم، واسم المالكة في بيانات الاشتراك إن كانت هي صاحبة المركز
+export async function updateOwnName(cid, uid, name, isOwner) {
+  const u = { [`centers/${cid}/members/${uid}/name`]: name };
+  if (isOwner) u[`centersInfo/${cid}/ownerName`] = name;
+  await dbUpdate(u);
+}
+// بعد تأكيد البريد الجديد: نحدّث البريد المحفوظ ليطابق بريد الدخول
+export async function syncEmail(cid, uid, email, isOwner) {
+  const u = { [`centers/${cid}/members/${uid}/email`]: email };
+  if (isOwner) u[`centersInfo/${cid}/ownerEmail`] = email;
+  await dbUpdate(u);
+}
+
 export async function removeMember(cid, uid) {
   await dbUpdate({ [`centers/${cid}/members/${uid}`]: null, [`userCenters/${uid}`]: null });
 }

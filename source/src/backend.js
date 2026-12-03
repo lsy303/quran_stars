@@ -7,6 +7,10 @@ import {
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
   signOut as fbSignOut,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  verifyBeforeUpdateEmail,
+  updatePassword,
 } from "firebase/auth";
 import { getDatabase, ref, get, set, update, onValue, push, child } from "firebase/database";
 import { firebaseConfig } from "./config";
@@ -32,6 +36,22 @@ export function signOut() {
 }
 export function resetPassword(email) {
   return sendPasswordResetEmail(auth, email);
+}
+
+// تغيير البريد وكلمة المرور يتطلبان إعادة التحقق بكلمة المرور الحالية
+async function reauth(currentPassword) {
+  const u = auth.currentUser;
+  await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, currentPassword));
+  return u;
+}
+// يُرسل رابط تأكيد للبريد الجديد، ولا يتغير البريد إلا بعد الضغط عليه
+export async function changeEmail(currentPassword, newEmail) {
+  const u = await reauth(currentPassword);
+  await verifyBeforeUpdateEmail(u, newEmail);
+}
+export async function changePassword(currentPassword, newPassword) {
+  const u = await reauth(currentPassword);
+  await updatePassword(u, newPassword);
 }
 
 // إنشاء حساب لمعلمة دون تسجيل خروج المديرة (نستخدم نسخة ثانية مؤقتة من التطبيق)

@@ -66,6 +66,13 @@ const rules = {
           `&& !root.child('userCenters/' + auth.uid).exists()`,
         ].join(` `),
         ".validate": `newData.hasChildren(['name', 'slug', 'ownerUid', 'status', 'expiresAt', 'createdAt'])`,
+        ownerName: {
+          ".write": `auth != null && data.parent().child('ownerUid').val() === auth.uid`,
+          ".validate": `newData.isString() && newData.val().length > 0 && newData.val().length <= 60`,
+        },
+        ownerEmail: {
+          ".write": `auth != null && data.parent().child('ownerUid').val() === auth.uid && newData.val() === auth.token.email`,
+        },
         slug: {
           ".write": `${manager(`$cid`)}`,
           ".validate": `newData.isString() && newData.val().matches(/^[a-z0-9][a-z0-9-]{2,29}$/)`,
@@ -84,6 +91,14 @@ const rules = {
               `|| (!data.exists() && auth != null && $uid === auth.uid && newData.child('role').val() === 'manager' && ${creating(up(4), `$cid`)})`,
             ].join(` `),
             ".validate": `!newData.exists() || (newData.hasChildren(['role', 'name', 'email']) && (newData.child('role').val() === 'manager' || newData.child('role').val() === 'teacher'))`,
+            // كل مستخدم يعدّل اسمه، ويزامن بريده مع بريد الدخول
+            name: {
+              ".write": `auth != null && auth.uid === $uid && data.exists()`,
+              ".validate": `newData.isString() && newData.val().length > 0 && newData.val().length <= 60`,
+            },
+            email: {
+              ".write": `auth != null && auth.uid === $uid && data.exists() && newData.val() === auth.token.email`,
+            },
           },
         },
         settings: {

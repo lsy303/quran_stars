@@ -125,6 +125,24 @@ export async function signOut() {
 export async function resetPassword() {
   await delay();
 }
+function checkCurrent(pw) {
+  const me = load(LS_ME, null);
+  const users = load(LS_USERS, {});
+  if (!me || users[me.email]?.password !== pw) throw fail(`auth/invalid-credential`);
+  return { me, users };
+}
+export async function changeEmail(currentPassword, newEmail) {
+  await delay();
+  checkCurrent(currentPassword);
+  if (!/^\S+@\S+\.\S+$/.test(newEmail)) throw fail(`auth/invalid-email`);
+}
+export async function changePassword(currentPassword, newPassword) {
+  await delay();
+  const { me, users } = checkCurrent(currentPassword);
+  if (newPassword.length < 6) throw fail(`auth/weak-password`);
+  users[me.email].password = newPassword;
+  save(LS_USERS, users);
+}
 export async function dbGet(path) {
   await delay();
   const v = readPath(load(LS_DB, {}), path);
