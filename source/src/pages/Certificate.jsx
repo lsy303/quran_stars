@@ -151,24 +151,22 @@ export async function drawCertificate(canvas, d) {
   ctx.fillText(t(`تُمنح بكل فخر واعتزاز للطالبة`), cx, 515);
 
   // الطالبة
-  ctx.font = `86px ${F}`;
-  ctx.fillText(d.avatar || `⭐`, cx, 630);
   ctx.fillStyle = INK;
-  ctx.font = `700 82px ${A}`;
-  ctx.fillText(d.studentName, cx, 745);
+  ctx.font = `700 88px ${A}`;
+  ctx.fillText(d.studentName, cx, 670);
   const nw = Math.min(760, ctx.measureText(d.studentName).width + 120);
   ctx.setLineDash([3, 12]);
   ctx.lineCap = `round`;
   ctx.lineWidth = 5;
   ctx.strokeStyle = GOLD;
   ctx.beginPath();
-  ctx.moveTo(cx - nw / 2, 775);
-  ctx.lineTo(cx + nw / 2, 775);
+  ctx.moveTo(cx - nw / 2, 705);
+  ctx.lineTo(cx + nw / 2, 705);
   ctx.stroke();
   ctx.setLineDash([]);
 
   // سبب التكريم
-  let y = 845;
+  let y = 800;
   ctx.fillStyle = INK2;
   ctx.font = `400 36px ${F}`;
   for (const l of wrap(ctx, t(d.reason), 820).slice(0, 4)) {
@@ -186,7 +184,7 @@ export async function drawCertificate(canvas, d) {
   if (d.footer) {
     ctx.fillStyle = P6;
     ctx.font = `400 38px ${A}`;
-    ctx.fillText(d.footer, cx, Math.max(y + 40, 1090));
+    ctx.fillText(d.footer, cx, Math.max(y + 60, 1070));
   }
 
   // التوقيع والتاريخ
@@ -250,7 +248,6 @@ export function CertificateModal({ open, onClose, cid, student, settings, teache
     reason,
     by: by.trim(),
     studentName: student.name,
-    avatar: student.avatar,
     centerName: settings.centerName,
     logo: settings.centerLogo,
     emoji: settings.centerEmoji,
