@@ -88,6 +88,14 @@ export const DEFAULT_CATEGORIES = [
     min: 20,
   },
 ];
+// أنواع الشهادات الافتراضية (تعدّلها الإدارة من الإعدادات ← الشهادات)
+export const DEFAULT_CERT_TYPES = [
+  { id: `shine`, icon: `✨`, title: `شهادة تألّق`, reason: `لتألّقها وتميّزها في الحلقة، واجتهادها في الحفظ والمراجعة` },
+  { id: `achieve`, icon: `🏆`, title: `شهادة إنجاز`, reason: `لإنجازها المتميز ومثابرتها في حفظ كتاب الله` },
+  { id: `surah`, icon: `📖`, title: `شهادة ختم سورة`, reason: `لإتمامها حفظ سورة ... بإتقان` },
+  { id: `course`, icon: `🎓`, title: `شهادة إتمام دورة`, reason: `لإتمامها الدورة القرآنية بنجاح وتميّز` },
+];
+
 export const DEFAULT_SETTINGS = {
   centerName: `مركز تحفيظ القرآن الكريم`,
   centerSubtitle: `لوحة النجوم`,
@@ -106,6 +114,8 @@ export const DEFAULT_SETTINGS = {
     `كل يوم تحفظين فيه آية هو يوم مبارك 🌸`,
     `اجتهدي اليوم وستفخرين بنفسك غداً ⭐`,
   ],
+  certTypes: DEFAULT_CERT_TYPES,
+  certFooter: `«خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ»`,
 };
 export const AVATARS = [`🌺`, `🌸`, `🌼`, `🦋`, `🌙`, `⭐`, `🌿`, `💐`, `🕊️`, `🌻`, `🍃`, `✨`, `🌈`, `🎀`, `🌾`, `🏵️`];
 export const LEVEL_ICONS = [`🥉`, `🥈`, `🥇`, `💎`, `🏆`, `⭐`, `🌟`, `🎖️`, `🏅`, `👑`, `🌺`, `🌸`];

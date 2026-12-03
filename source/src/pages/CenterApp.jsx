@@ -41,6 +41,7 @@ import { confirmDialog } from "../ui/dialogs";
 import { useCenterData, useLiveValue } from "../data";
 import { setGender } from "../theme";
 import { CenterAdminModal } from "./CenterAdminModal";
+import { CertificateModal, StudentCertificates } from "./Certificate";
 import { LoadingScreen } from "./LoadingScreen";
 
 const TABS = [
@@ -91,6 +92,7 @@ export function CenterApp({ cid, member, info, user, isAdmin, onSignOut }) {
   let [le, setLe] = React.useState(false);
   let [de, setDe] = React.useState(false);
   let [adminTab, setAdminTab] = React.useState(null);
+  let [certFor, setCertFor] = React.useState(null);
   let [preSelected, setPreSelected] = React.useState(null);
   let [pe, setPe] = React.useState({
     show: false,
@@ -599,7 +601,19 @@ export function CenterApp({ cid, member, info, user, isAdmin, onSignOut }) {
         <button className={de ? `active` : ``} onClick={() => setDe(true)}>
           <span style={{ position: `relative`, display: `inline-flex` }}>
             <IconDots size={22} stroke={1.8} />
-            {reqCount > 0 && <span style={{ position: `absolute`, top: -4, left: -8, width: 10, height: 10, borderRadius: 5, background: `#FFB800` }} />}
+            {reqCount > 0 && (
+              <span
+                style={{
+                  position: `absolute`,
+                  top: -4,
+                  left: -8,
+                  width: 10,
+                  height: 10,
+                  borderRadius: 5,
+                  background: `#FFB800`,
+                }}
+              />
+            )}
           </span>
           {`المزيد`}
         </button>
@@ -700,6 +714,16 @@ export function CenterApp({ cid, member, info, user, isAdmin, onSignOut }) {
         }}
         student={se}
         achievements={i.achievements}
+        extra={
+          se && (
+            <StudentCertificates
+              cid={cid}
+              student={se}
+              toast={O}
+              onIssue={(prefill) => setCertFor({ student: se, prefill })}
+            />
+          )
+        }
         onDeduct={(e, t) => {
           let n = i.achievements.findIndex((n) => n.studentId === e && n.stars === t);
           let r = n === -1 ? i.achievements : i.achievements.filter((e, t) => t !== n);
@@ -813,6 +837,16 @@ export function CenterApp({ cid, member, info, user, isAdmin, onSignOut }) {
         studentsCount={i.students.length}
       />
       <Toast msg={pe.msg} show={pe.show} type={pe.type} />
+      <CertificateModal
+        open={!!certFor}
+        onClose={() => setCertFor(null)}
+        cid={cid}
+        student={certFor ? i.students.find((s) => s.id === certFor.student.id) || certFor.student : null}
+        prefill={certFor?.prefill}
+        settings={o}
+        teacherName={member?.name}
+        toast={O}
+      />
     </div>
   );
 }

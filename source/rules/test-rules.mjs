@@ -143,6 +143,14 @@ check(`other manager cannot reject`, db.as({ uid: `m2` }).update(`/`, { "centers
 check(`requester cancels`, db.as({ uid: `n1` }).update(`/`, { "centers/c1/requests/n1": null, "pendingJoin/n1": null }), true);
 check(`manager regenerates code`, db.as({ uid: `m1` }).update(`/`, { "joins/abc12345": null, "joins/new12345": `c1`, "centers/c1/joinCode": `new12345` }), true);
 
+// ===== الشهادات =====
+const cert = { studentId: `s1`, studentName: `ط`, typeId: `shine`, title: `شهادة تألّق`, reason: `x`, by: `أ. هند`, time: NOW };
+check(`teacher saves certificate in her group`, T.write(`/centers/c1/certificates/حلقة أ/k1`, cert), true);
+check(`teacher cannot save certificate in other group`, T.write(`/centers/c1/certificates/حلقة ب/k1`, cert), false);
+check(`teacher reads her group certificates`, T.read(`/centers/c1/certificates/حلقة أ`, Date.now()), true);
+check(`teacher cannot read other group certificates`, T.read(`/centers/c1/certificates/حلقة ب`, Date.now()), false);
+check(`certificates are not public`, anon(db).read(`/centers/c1/certificates`, Date.now()), false);
+
 // ===== رابط العرض العام =====
 check(`public reads slug`, anon(db).read(`/slugs/alnoor`, Date.now()), true);
 check(`public cannot list slugs`, anon(db).read(`/slugs`, Date.now()), false);

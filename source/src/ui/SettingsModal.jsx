@@ -1,3 +1,4 @@
+import { CertTypesEditor } from "./CertTypesEditor";
 import { GenderPicker } from "../pages/GenderPicker";
 import { ACCENT_DEFAULT } from "../theme";
 import { alertDialog } from "./dialogs";
@@ -122,6 +123,7 @@ export function SettingsModal({ open, onClose, settings, onSave, onClearData, on
           [`ticker`, `📜 الشريط`],
           [`levels`, `🎖️ المستويات`],
           [`categories`, `⭐ المعايير`],
+          [`certs`, `🎓 الشهادات`],
           [`clear`, `🗑️ مسح`],
         ].map(([e, t]) => (
           <button
@@ -482,6 +484,7 @@ export function SettingsModal({ open, onClose, settings, onSave, onClearData, on
           </div>
         </>
       )}
+      {c === `certs` && <CertTypesEditor settings={o} setSettings={setO} />}
       {c === `ticker` && (
         <>
           <div

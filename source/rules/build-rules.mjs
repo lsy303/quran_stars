@@ -165,6 +165,10 @@ const rules = {
           ".read": manager(`$cid`),
           $g: { ".read": groupRead, ".write": groupWrite },
         },
+        certificates: {
+          ".read": manager(`$cid`),
+          $g: { ".read": groupRead, ".write": groupWrite },
+        },
       },
     },
 

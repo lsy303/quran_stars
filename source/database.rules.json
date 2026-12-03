@@ -100,6 +100,13 @@
             ".read": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager') || (auth != null && (root.child('centers/' + $cid + '/members/' + auth.uid + '/groups/' + $g).exists()))",
             ".write": "((auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager') || (auth != null && (root.child('centers/' + $cid + '/members/' + auth.uid + '/groups/' + $g).exists()))) && (root.child('centersInfo/' + $cid + '/expiresAt').val() > now && root.child('centersInfo/' + $cid + '/status').val() !== 'suspended')"
           }
+        },
+        "certificates": {
+          ".read": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager')",
+          "$g": {
+            ".read": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager') || (auth != null && (root.child('centers/' + $cid + '/members/' + auth.uid + '/groups/' + $g).exists()))",
+            ".write": "((auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager') || (auth != null && (root.child('centers/' + $cid + '/members/' + auth.uid + '/groups/' + $g).exists()))) && (root.child('centersInfo/' + $cid + '/expiresAt').val() > now && root.child('centersInfo/' + $cid + '/status').val() !== 'suspended')"
+          }
         }
       }
     },

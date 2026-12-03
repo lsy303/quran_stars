@@ -3,7 +3,7 @@ import * as React from "react";
 import { THEME } from "./constants";
 import { Btn, EmptyState, Input, Modal } from "./primitives";
 
-export function StudentHistoryModal({ open, onClose, student, achievements, onDeduct, onDeleteEntry }) {
+export function StudentHistoryModal({ open, onClose, student, achievements, onDeduct, onDeleteEntry, extra }) {
   let [o, setO] = React.useState(1);
   let [c, setC] = React.useState(``);
   let [d, setD] = React.useState(false);
@@ -109,6 +109,7 @@ export function StudentHistoryModal({ open, onClose, student, achievements, onDe
           </div>
         </div>
       </div>
+      {extra}
       <div
         style={{
           marginBottom: 16,

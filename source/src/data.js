@@ -48,6 +48,7 @@ export function normalizeSettings(t) {
     levels: t.levels ? asArray(t.levels) : DEFAULT_LEVELS,
     categories: t.categories ? asArray(t.categories) : DEFAULT_CATEGORIES,
     tickerMessages: t.tickerMessages ? asArray(t.tickerMessages) : DEFAULT_SETTINGS.tickerMessages,
+    certTypes: t.certTypes ? asArray(t.certTypes) : DEFAULT_SETTINGS.certTypes,
   };
 }
 
@@ -351,6 +352,16 @@ export async function syncEmail(cid, uid, email, isOwner) {
 
 export async function removeMember(cid, uid) {
   await dbUpdate({ [`centers/${cid}/members/${uid}`]: null, [`userCenters/${uid}`]: null });
+}
+
+// ===== الشهادات: centers/{cid}/certificates/{gkey}/{id} =====
+export async function saveCertificate(cid, student, rec) {
+  const id = newKey();
+  await dbSet(`centers/${cid}/certificates/${gkey(student.group)}/${id}`, clean({ ...rec, studentId: student.id, studentName: student.name }));
+  return id;
+}
+export async function deleteCertificate(cid, group, id) {
+  await dbSet(`centers/${cid}/certificates/${gkey(group)}/${id}`, null);
 }
 
 // ===== رابط الانضمام للمعلمات =====
