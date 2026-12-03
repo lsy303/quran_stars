@@ -38,7 +38,7 @@ import { PrintBoardModal } from "../ui/PrintBoardModal";
 import { EditStudentModal } from "../ui/EditStudentModal";
 import { StudentHistoryModal } from "../ui/StudentHistoryModal";
 import { confirmDialog } from "../ui/dialogs";
-import { useCenterData } from "../data";
+import { useCenterData, useLiveValue } from "../data";
 import { setGender } from "../theme";
 import { CenterAdminModal } from "./CenterAdminModal";
 import { LoadingScreen } from "./LoadingScreen";
@@ -339,6 +339,8 @@ export function CenterApp({ cid, member, info, user, isAdmin, onSignOut }) {
   let existingGroups = isManager
     ? [...new Set(i.students.map((e) => e.group).filter(Boolean))]
     : [...new Set([...Object.values(member?.groups || {}), ...i.students.map((e) => e.group)])];
+  const requests = useLiveValue(isManager ? `centers/${cid}/requests` : null);
+  const reqCount = Object.keys(requests || {}).length;
   const menuItems = [
     {
       label: `إضافة طالبة`,
@@ -366,6 +368,7 @@ export function CenterApp({ cid, member, info, user, isAdmin, onSignOut }) {
     },
     isManager && {
       label: `المعلمات`,
+      badge: reqCount,
       Icon: IconSchool,
       tone: `green`,
       action: () => setAdminTab(`members`),
@@ -461,6 +464,7 @@ export function CenterApp({ cid, member, info, user, isAdmin, onSignOut }) {
           <button key={m.label} className={`nav-item`} onClick={m.action}>
             <NavIcon Icon={m.Icon} tone={m.tone} />
             {m.label}
+            {m.badge > 0 && <span className={`nav-badge`}>{m.badge}</span>}
           </button>
         ))}
         <div className={`sidebar-foot`}>
@@ -593,7 +597,10 @@ export function CenterApp({ cid, member, info, user, isAdmin, onSignOut }) {
           {`الشرف`}
         </button>
         <button className={de ? `active` : ``} onClick={() => setDe(true)}>
-          <IconDots size={22} stroke={1.8} />
+          <span style={{ position: `relative`, display: `inline-flex` }}>
+            <IconDots size={22} stroke={1.8} />
+            {reqCount > 0 && <span style={{ position: `absolute`, top: -4, left: -8, width: 10, height: 10, borderRadius: 5, background: `#FFB800` }} />}
+          </span>
           {`المزيد`}
         </button>
       </nav>
@@ -626,6 +633,7 @@ export function CenterApp({ cid, member, info, user, isAdmin, onSignOut }) {
               >
                 <NavIcon Icon={m.Icon} tone={m.danger ? `red` : m.tone} />
                 {m.label}
+                {m.badge > 0 && <span className={`nav-badge`}>{m.badge}</span>}
               </button>
             ))}
           </div>

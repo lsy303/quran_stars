@@ -31,6 +31,9 @@ export async function signUp(email, password) {
   const r = await createUserWithEmailAndPassword(auth, email, password);
   return r.user.uid;
 }
+export function currentEmail() {
+  return auth.currentUser?.email || ``;
+}
 export function signOut() {
   return fbSignOut(auth);
 }

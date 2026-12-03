@@ -20,6 +20,19 @@
         ".write": "auth != null && ( (!data.exists() && ((auth != null && !root.child('centersInfo/' + newData.val()).exists() && newData.parent().parent().child('centersInfo/' + newData.val() + '/ownerUid').val() === auth.uid) || (auth != null && root.child('centers/' + newData.val() + '/members/' + auth.uid + '/role').val() === 'manager'))) || (data.exists() && !newData.exists() && (auth != null && root.child('centers/' + data.val() + '/members/' + auth.uid + '/role').val() === 'manager')) )"
       }
     },
+    "joins": {
+      "$code": {
+        ".read": true,
+        ".validate": "newData.isString() && $code.matches(/^[a-z0-9]{6,16}$/)",
+        ".write": "auth != null && ( (!data.exists() && (auth != null && root.child('centers/' + newData.val() + '/members/' + auth.uid + '/role').val() === 'manager') && (root.child('centersInfo/' + newData.val() + '/expiresAt').val() > now && root.child('centersInfo/' + newData.val() + '/status').val() !== 'suspended')) || (data.exists() && !newData.exists() && (auth != null && root.child('centers/' + data.val() + '/members/' + auth.uid + '/role').val() === 'manager')) )"
+      }
+    },
+    "pendingJoin": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && ( (auth.uid === $uid && newData.exists() && newData.isString() && newData.parent().parent().child('centers/' + newData.val() + '/requests/' + $uid).exists()) || (auth.uid === $uid && !newData.exists()) || (data.exists() && !newData.exists() && (auth != null && root.child('centers/' + data.val() + '/members/' + auth.uid + '/role').val() === 'manager')) )"
+      }
+    },
     "centersInfo": {
       "$cid": {
         ".read": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid).exists())",
@@ -53,6 +66,17 @@
             "email": {
               ".write": "auth != null && auth.uid === $uid && data.exists() && newData.val() === auth.token.email"
             }
+          }
+        },
+        "joinCode": {
+          ".read": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager')",
+          ".write": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager') && (root.child('centersInfo/' + $cid + '/expiresAt').val() > now && root.child('centersInfo/' + $cid + '/status').val() !== 'suspended')"
+        },
+        "requests": {
+          ".read": "(auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager')",
+          "$uid": {
+            ".write": "auth != null && ( (auth.uid === $uid && !data.exists() && newData.exists()   && root.child('joins/' + newData.child('code').val()).val() === $cid   && newData.child('email').val() === auth.token.email   && !root.child('userCenters/' + auth.uid).exists()   && (root.child('centersInfo/' + $cid + '/expiresAt').val() > now && root.child('centersInfo/' + $cid + '/status').val() !== 'suspended')) || (!newData.exists() && ((auth != null && root.child('centers/' + $cid + '/members/' + auth.uid + '/role').val() === 'manager') || auth.uid === $uid)) )",
+            ".validate": "!newData.exists() || (newData.hasChildren(['name', 'email', 'code', 'at']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 60)"
           }
         },
         "settings": {

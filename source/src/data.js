@@ -353,6 +353,63 @@ export async function removeMember(cid, uid) {
   await dbUpdate({ [`centers/${cid}/members/${uid}`]: null, [`userCenters/${uid}`]: null });
 }
 
+// ===== رابط الانضمام للمعلمات =====
+export function useLiveValue(path, enabled = true) {
+  const [v, setV] = React.useState(undefined);
+  React.useEffect(() => {
+    setV(undefined);
+    if (!path || !enabled) return;
+    return dbListen(
+      path,
+      (x) => setV(x),
+      () => setV(null),
+    );
+  }, [path, enabled]);
+  return v;
+}
+
+function randomCode(n = 8) {
+  const abc = `abcdefghjkmnpqrstuvwxyz23456789`;
+  const a = new Uint32Array(n);
+  crypto.getRandomValues(a);
+  return [...a].map((x) => abc[x % abc.length]).join(``);
+}
+export async function newJoinCode(cid, oldCode) {
+  const code = randomCode();
+  const u = { [`joins/${code}`]: cid, [`centers/${cid}/joinCode`]: code };
+  if (oldCode) u[`joins/${oldCode}`] = null;
+  await dbUpdate(u);
+  return code;
+}
+export async function resolveJoin(code) {
+  const cid = await dbGet(`joins/${code}`);
+  if (!cid) return { notFound: true };
+  try {
+    const st = await dbGet(`public/${cid}/settings`);
+    return { cid, settings: normalizeSettings(st) };
+  } catch {
+    return { cid, unavailable: true };
+  }
+}
+export async function submitJoinRequest(cid, uid, { name, email, code }) {
+  await dbUpdate({
+    [`centers/${cid}/requests/${uid}`]: { name, email, code, at: Date.now() },
+    [`pendingJoin/${uid}`]: cid,
+  });
+}
+export async function cancelJoinRequest(cid, uid) {
+  await dbUpdate({ [`centers/${cid}/requests/${uid}`]: null, [`pendingJoin/${uid}`]: null });
+}
+export async function approveRequest(cid, uid, req, { role, groupNames }) {
+  await dbUpdate({
+    [`centers/${cid}/members/${uid}`]: clean({ role, name: req.name, email: req.email, groups: role === `teacher` ? memberGroupsMap(groupNames) : null }),
+    [`userCenters/${uid}`]: cid,
+    [`centers/${cid}/requests/${uid}`]: null,
+    [`pendingJoin/${uid}`]: null,
+  });
+}
+export const rejectRequest = cancelJoinRequest;
+
 export async function changeSlug(cid, oldSlug, newSlug) {
   if (await dbGet(`slugs/${newSlug}`)) throw new Error(`slug-taken`);
   const u = { [`slugs/${newSlug}`]: cid, [`centersInfo/${cid}/slug`]: newSlug };

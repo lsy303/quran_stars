@@ -118,6 +118,9 @@ export async function signUp(email, password) {
 export async function createStaffAccount(email, password) {
   return create(email, password);
 }
+export function currentEmail() {
+  return load(LS_ME, null)?.email || ``;
+}
 export async function signOut() {
   localStorage.removeItem(LS_ME);
   authCbs.forEach((cb) => cb(null));

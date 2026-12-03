@@ -53,6 +53,34 @@ const rules = {
       },
     },
 
+    // رابط الانضمام: joins/{code} = cid
+    joins: {
+      $code: {
+        ".read": true,
+        ".validate": `newData.isString() && $code.matches(/^[a-z0-9]{6,16}$/)`,
+        ".write": [
+          `auth != null && (`,
+          `(!data.exists() && ${manager(`newData.val()`)} && ${active(`newData.val()`)})`,
+          `|| (data.exists() && !newData.exists() && ${manager(`data.val()`)})`,
+          `)`,
+        ].join(` `),
+      },
+    },
+
+    // طلب انضمام بانتظار الموافقة: pendingJoin/{uid} = cid
+    pendingJoin: {
+      $uid: {
+        ".read": `auth != null && auth.uid === $uid`,
+        ".write": [
+          `auth != null && (`,
+          `(auth.uid === $uid && newData.exists() && newData.isString() && ${up(2)}.child('centers/' + newData.val() + '/requests/' + $uid).exists())`,
+          `|| (auth.uid === $uid && !newData.exists())`,
+          `|| (data.exists() && !newData.exists() && ${manager(`data.val()`)})`,
+          `)`,
+        ].join(` `),
+      },
+    },
+
     centersInfo: {
       $cid: {
         ".read": member(`$cid`),
@@ -99,6 +127,26 @@ const rules = {
             email: {
               ".write": `auth != null && auth.uid === $uid && data.exists() && newData.val() === auth.token.email`,
             },
+          },
+        },
+        joinCode: {
+          ".read": manager(`$cid`),
+          ".write": `${manager(`$cid`)} && ${active(`$cid`)}`,
+        },
+        requests: {
+          ".read": manager(`$cid`),
+          $uid: {
+            ".write": [
+              `auth != null && (`,
+              `(auth.uid === $uid && !data.exists() && newData.exists()`,
+              `  && root.child('joins/' + newData.child('code').val()).val() === $cid`,
+              `  && newData.child('email').val() === auth.token.email`,
+              `  && !root.child('userCenters/' + auth.uid).exists()`,
+              `  && ${active(`$cid`)})`,
+              `|| (!newData.exists() && (${manager(`$cid`)} || auth.uid === $uid))`,
+              `)`,
+            ].join(` `),
+            ".validate": `!newData.exists() || (newData.hasChildren(['name', 'email', 'code', 'at']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 60)`,
           },
         },
         settings: {

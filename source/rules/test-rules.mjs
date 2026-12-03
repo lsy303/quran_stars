@@ -116,6 +116,33 @@ check(`teacher cannot rename owner`, T.write(`/centersInfo/c1/ownerName`, `x`), 
 check(`owner cannot change phone`, db.as({ uid: `m1` }).write(`/centersInfo/c1/phone`, `1`), false);
 check(`admin changes phone`, db.as({ uid: `boss` }).write(`/centersInfo/c1/phone`, `33334444`), true);
 
+// ===== رابط الانضمام =====
+check(`manager creates join code`, db.as({ uid: `m1` }).update(`/`, { "joins/abc12345": `c1`, "centers/c1/joinCode": `abc12345` }), true);
+check(`teacher cannot create join code`, T.update(`/`, { "joins/zzz12345": `c1` }), false);
+check(`other manager cannot hijack code for c1`, db.as({ uid: `m2` }).update(`/`, { "joins/xyz12345": `c1` }), false);
+db = db.as({ uid: `m1` }).update(`/`, { "joins/abc12345": `c1`, "centers/c1/joinCode": `abc12345` }).newDatabase;
+check(`anyone reads a code`, anon(db).read(`/joins/abc12345`, Date.now()), true);
+check(`cannot list codes`, anon(db).read(`/joins`, Date.now()), false);
+const req = (uid, code, email) => ({
+  [`centers/c1/requests/${uid}`]: { name: `معلمة جديدة`, email, code, at: NOW },
+  [`pendingJoin/${uid}`]: `c1`,
+});
+const N = db.as({ uid: `n1`, token: { email: `n1@x.com` } });
+check(`new user requests to join with code`, N.update(`/`, req(`n1`, `abc12345`, `n1@x.com`)), true);
+check(`wrong code denied`, N.update(`/`, req(`n1`, `bad12345`, `n1@x.com`)), false);
+check(`spoofed email denied`, N.update(`/`, req(`n1`, `abc12345`, `x@x.com`)), false);
+check(`request for someone else denied`, N.update(`/`, req(`n9`, `abc12345`, `n1@x.com`)), false);
+check(`user already in a center cannot request`, db.as({ uid: `m2`, token: { email: `m2@x.com` } }).update(`/`, req(`m2`, `abc12345`, `m2@x.com`)), false);
+db = N.update(`/`, req(`n1`, `abc12345`, `n1@x.com`)).newDatabase;
+check(`teacher cannot read requests`, db.as({ uid: `t1` }).read(`/centers/c1/requests`, Date.now()), false);
+check(`manager reads requests`, db.as({ uid: `m1` }).read(`/centers/c1/requests`, Date.now()), true);
+check(`requester cannot approve herself`, db.as({ uid: `n1` }).update(`/`, { "centers/c1/members/n1": { role: `teacher`, name: `x`, email: `n1@x.com` }, "userCenters/n1": `c1` }), false);
+check(`manager approves`, db.as({ uid: `m1` }).update(`/`, { "centers/c1/members/n1": { role: `teacher`, name: `معلمة جديدة`, email: `n1@x.com`, groups: { "حلقة أ": `حلقة أ` } }, "userCenters/n1": `c1`, "centers/c1/requests/n1": null, "pendingJoin/n1": null }), true);
+check(`manager rejects`, db.as({ uid: `m1` }).update(`/`, { "centers/c1/requests/n1": null, "pendingJoin/n1": null }), true);
+check(`other manager cannot reject`, db.as({ uid: `m2` }).update(`/`, { "centers/c1/requests/n1": null, "pendingJoin/n1": null }), false);
+check(`requester cancels`, db.as({ uid: `n1` }).update(`/`, { "centers/c1/requests/n1": null, "pendingJoin/n1": null }), true);
+check(`manager regenerates code`, db.as({ uid: `m1` }).update(`/`, { "joins/abc12345": null, "joins/new12345": `c1`, "centers/c1/joinCode": `new12345` }), true);
+
 // ===== رابط العرض العام =====
 check(`public reads slug`, anon(db).read(`/slugs/alnoor`, Date.now()), true);
 check(`public cannot list slugs`, anon(db).read(`/slugs`, Date.now()), false);

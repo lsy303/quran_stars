@@ -74,7 +74,7 @@ export function Signup({ user, onDone }) {
       <form onSubmit={submit}>
         {user && (
           <div style={{ fontSize: 12.5, background: `#FFFBEB`, border: `1px solid #FDE68A`, color: `#92400E`, borderRadius: 10, padding: `9px 12px`, marginBottom: 14, lineHeight: 1.7 }}>
-            {`حسابك (${user.email}) غير مرتبط بأي مركز. أكملي بيانات المركز لإنشائه، أو اطلبي من مديرة مركزك إضافتك.`}
+            {`حسابك (${user.email}) غير مرتبط بأي مركز. أكملي بيانات المركز لإنشائه، أو افتحي رابط الانضمام الذي ترسله مديرة مركزك.`}
           </div>
         )}
         <Field label={`نوع المركز`} hint={`يحدد ألوان التطبيق وصيغة الكلام، ويمكن تغييره لاحقاً من الإعدادات`}>

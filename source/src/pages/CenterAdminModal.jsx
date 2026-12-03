@@ -2,9 +2,10 @@ import * as React from "react";
 import { Modal, Btn, Input } from "../ui/primitives";
 import { THEME } from "../ui/constants";
 import { confirmDialog } from "../ui/dialogs";
-import { useMembers, addMember, updateMember, removeMember, memberGroupsMap, changeSlug, SLUG_RE, centerState, updateOwnName } from "../data";
+import { useMembers, addMember, updateMember, removeMember, memberGroupsMap, changeSlug, SLUG_RE, centerState, updateOwnName, useLiveValue, newJoinCode, approveRequest, rejectRequest } from "../data";
 import { createStaffAccount, errorText, changeEmail, changePassword } from "../backend";
 import { SUBSCRIPTION_NOTE, SUPPORT_WHATSAPP } from "../config";
+import { genderText } from "../theme";
 
 export const boardUrl = (slug) => `${location.origin}${location.pathname}#/b/${slug}`;
 export const fmtDate = (t) =>
@@ -42,6 +43,127 @@ function GroupPicker({ groups, value, onChange }) {
             {on ? `✓ ` : ``}
             {g}
           </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export const joinUrl = (code) => `${location.origin}${location.pathname}#/join/${code}`;
+
+// رابط الانضمام: ترسله المديرة للمعلمات فيسجّلن بأنفسهن
+function JoinLinkCard({ cid, toast }) {
+  const code = useLiveValue(`centers/${cid}/joinCode`);
+  const [busy, setBusy] = React.useState(false);
+  const url = code ? joinUrl(code) : ``;
+  const make = async (regen) => {
+    if (regen && !(await confirmDialog(`إنشاء رابط جديد سيوقف الرابط الحالي، ومن لم تستخدمه بعد ستحتاج الرابط الجديد. متابعة؟`, { okText: `رابط جديد`, danger: false })))
+      return;
+    setBusy(true);
+    try {
+      await newJoinCode(cid, code);
+      toast(regen ? `🔄 تم إنشاء رابط جديد` : `✅ رابط الانضمام جاهز`);
+    } catch (e) {
+      toast(`⚠️ ${errorText(e)}`, `error`);
+    }
+    setBusy(false);
+  };
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      toast(`📋 تم نسخ الرابط`);
+    } catch {
+      toast(`انسخي الرابط يدوياً`, `error`);
+    }
+  };
+  const wa = `https://wa.me/?text=${encodeURIComponent(genderText(`السلام عليكم 🌸\nللانضمام لفريق المركز على لوحة النجوم، افتحي هذا الرابط وسجّلي بياناتك:\n${url}`))}`;
+  return (
+    <div style={{ ...box, background: `var(--primary-50)`, border: `1.5px solid var(--primary-light)` }}>
+      <div style={{ fontWeight: 800, fontSize: 14.5, marginBottom: 6, color: `var(--ink)` }}>{`🔗 رابط انضمام المعلمات`}</div>
+      <div style={{ fontSize: 12.5, color: `var(--ink-2)`, lineHeight: 1.8, marginBottom: 12 }}>
+        {`أرسلي هذا الرابط للمعلمات. كل معلمة تسجّل ببريدها وكلمة مرورها، ويصلك طلبها هنا لتوافقي وتحددي حلقاتها.`}
+      </div>
+      {code === undefined ? (
+        <div style={{ fontSize: 13, color: `var(--ink-3)` }}>{`...`}</div>
+      ) : !code ? (
+        <Btn onClick={() => make(false)} disabled={busy}>{busy ? `...` : `إنشاء رابط الانضمام`}</Btn>
+      ) : (
+        <>
+          <div style={{ background: `#fff`, border: `1px solid var(--line)`, borderRadius: 10, padding: `9px 12px`, direction: `ltr`, textAlign: `left`, fontSize: 12.5, fontWeight: 700, color: `var(--primary-600)`, wordBreak: `break-all`, marginBottom: 10 }}>
+            {url}
+          </div>
+          <div style={{ display: `flex`, gap: 6, flexWrap: `wrap` }}>
+            <Btn onClick={copy} style={{ fontSize: 13 }}>{`📋 نسخ`}</Btn>
+            <Btn variant={`ghost`} onClick={() => window.open(wa, `_blank`)} style={{ fontSize: 13 }}>{`💬 إرسال بالواتساب`}</Btn>
+            <Btn variant={`ghost`} onClick={() => make(true)} disabled={busy} style={{ fontSize: 13 }}>{`🔄 رابط جديد`}</Btn>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function RequestsList({ cid, allGroups, toast }) {
+  const reqs = useLiveValue(`centers/${cid}/requests`);
+  const [picks, setPicks] = React.useState({});
+  const [roles, setRoles] = React.useState({});
+  const [busy, setBusy] = React.useState(null);
+  const list = Object.entries(reqs || {}).sort((a, b) => (a[1].at || 0) - (b[1].at || 0));
+  if (!list.length) return null;
+  const approve = async (uid, r) => {
+    const role = roles[uid] || `teacher`;
+    const groupNames = picks[uid] || [];
+    if (role === `teacher` && !groupNames.length) return toast(`⚠️ اختاري حلقة واحدة على الأقل`, `error`);
+    setBusy(uid);
+    try {
+      await approveRequest(cid, uid, r, { role, groupNames });
+      toast(`✅ تمت إضافة ${r.name}`);
+    } catch (e) {
+      toast(`⚠️ ${errorText(e)}`, `error`);
+    }
+    setBusy(null);
+  };
+  const reject = async (uid, r) => {
+    if (!(await confirmDialog(`رفض طلب «${r.name}»؟`, { okText: `رفض` }))) return;
+    try {
+      await rejectRequest(cid, uid);
+      toast(`تم رفض الطلب`);
+    } catch (e) {
+      toast(`⚠️ ${errorText(e)}`, `error`);
+    }
+  };
+  return (
+    <div style={{ marginBottom: 18 }}>
+      <div style={{ fontWeight: 800, fontSize: 14.5, margin: `4px 0 10px`, color: `var(--ink)` }}>{`📥 طلبات الانضمام (${list.length})`}</div>
+      {list.map(([uid, r]) => {
+        const role = roles[uid] || `teacher`;
+        return (
+          <div key={uid} style={{ ...box, background: `#fff`, border: `1.5px solid #FFE08A` }}>
+            <div style={{ display: `flex`, justifyContent: `space-between`, gap: 8, flexWrap: `wrap`, marginBottom: 10 }}>
+              <div>
+                <div style={{ fontWeight: 800, fontSize: 14 }}>{r.name}</div>
+                <div style={{ fontSize: 12, color: `var(--ink-3)`, direction: `ltr`, textAlign: `right` }}>{r.email}</div>
+              </div>
+              <div style={{ display: `flex`, gap: 5 }}>
+                {[
+                  [`teacher`, `👩‍🏫 معلمة`],
+                  [`manager`, `👑 مديرة`],
+                ].map(([k, t]) => (
+                  <button key={k} type={`button`} style={{ ...chip(role === k), padding: `4px 10px` }} onClick={() => setRoles((p) => ({ ...p, [uid]: k }))}>{t}</button>
+                ))}
+              </div>
+            </div>
+            {role === `teacher` && (
+              <div style={{ marginBottom: 10 }}>
+                <label style={label}>{`حلقاتها`}</label>
+                <GroupPicker groups={allGroups} value={picks[uid] || []} onChange={(v) => setPicks((p) => ({ ...p, [uid]: v }))} />
+              </div>
+            )}
+            <div style={{ display: `flex`, gap: 8 }}>
+              <Btn onClick={() => approve(uid, r)} disabled={busy === uid} style={{ fontSize: 13 }}>{busy === uid ? `...` : `✓ قبول`}</Btn>
+              <Btn variant={`danger`} onClick={() => reject(uid, r)} style={{ fontSize: 13 }}>{`رفض`}</Btn>
+            </div>
+          </div>
         );
       })}
     </div>
@@ -112,6 +234,9 @@ function MembersTab({ cid, user, existingGroups, toast }) {
       <div style={{ fontSize: 12.5, color: THEME.textMid, marginBottom: 14, lineHeight: 1.8 }}>
         {`المعلمة ترى طالبات حلقاتها فقط وتمنحهن النجوم، والمديرة ترى كل الحلقات والتقارير والإعدادات. تدخل كل واحدة ببريدها وكلمة مرورها من صفحة الدخول نفسها.`}
       </div>
+      <JoinLinkCard cid={cid} toast={toast} />
+      <RequestsList cid={cid} allGroups={allGroups} toast={toast} />
+      <div style={{ fontWeight: 800, fontSize: 14.5, margin: `4px 0 10px`, color: `var(--ink)` }}>{`👥 فريق المركز`}</div>
       {members === null ? (
         <div style={{ fontSize: 13, color: THEME.textLight, padding: 10 }}>{`جاري التحميل...`}</div>
       ) : (
@@ -162,8 +287,9 @@ function MembersTab({ cid, user, existingGroups, toast }) {
         ))
       )}
 
-      <div style={{ ...box, background: `#fff`, marginTop: 20 }}>
-        <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 12, color: THEME.textDark }}>{`➕ إضافة حساب`}</div>
+      <details style={{ ...box, background: `#fff`, marginTop: 20 }}>
+        <summary style={{ fontWeight: 800, fontSize: 14, color: THEME.textDark, cursor: `pointer` }}>{`➕ إضافة حساب يدوياً (بدون رابط)`}</summary>
+        <div style={{ height: 12 }} />
         <div style={{ display: `flex`, gap: 6, marginBottom: 12 }}>
           {[
             [`teacher`, `👩‍🏫 معلمة`],
@@ -195,7 +321,7 @@ function MembersTab({ cid, user, existingGroups, toast }) {
         <Btn onClick={submit} disabled={busy} style={{ width: `100%`, justifyContent: `center` }}>
           {busy ? `جاري الإنشاء...` : `إنشاء الحساب`}
         </Btn>
-      </div>
+      </details>
     </div>
   );
 }

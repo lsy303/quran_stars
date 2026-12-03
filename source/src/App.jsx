@@ -4,6 +4,7 @@ import { loadSession, centerState, syncEmail } from "./data";
 import { DialogHost } from "./ui/dialogs";
 import { Login } from "./pages/Login";
 import { Landing } from "./pages/Landing";
+import { Join, PendingJoin, joining } from "./pages/Join";
 import { Signup, creating } from "./pages/Signup";
 import { CenterApp } from "./pages/CenterApp";
 import { Board } from "./pages/Board";
@@ -19,6 +20,7 @@ function parseHash() {
   if (a === `b` && b) return { name: `board`, slug: decodeURIComponent(b).toLowerCase() };
   if (a === `signup`) return { name: `signup` };
   if (a === `login`) return { name: `login` };
+  if (a === `join` && b) return { name: `join`, code: decodeURIComponent(b).toLowerCase() };
   if (a === `admin`) return { name: `admin` };
   return { name: `home` };
 }
@@ -38,7 +40,7 @@ function useLive(path, initial) {
   React.useEffect(() => {
     setV(initial);
     if (!path) return;
-    return dbListen(path, setV, () => {});
+    return dbListen(path, setV, () => setV(initial === undefined ? null : initial));
   }, [path]);
   return v;
 }
@@ -74,12 +76,25 @@ function Main() {
       syncEmail(cid, user.uid, user.email, info?.ownerUid === user.uid).catch((e) => console.warn(`[syncEmail]`, e));
   }, [cid, user?.email, member?.email, info?.ownerUid]);
 
+  // بانتظار موافقة المديرة: نتابع الطلب، وعند الموافقة نعيد تحميل الجلسة
+  const waitingPath = user && session && !cid ? `pendingJoin/${user.uid}` : null;
+  const pendingCid = useLive(waitingPath, undefined);
+  const linkedCid = useLive(waitingPath ? `userCenters/${user.uid}` : null, null);
+  React.useEffect(() => {
+    if (linkedCid) setTick((t) => t + 1);
+  }, [linkedCid]);
+
   const logout = async () => {
     await signOut();
     location.hash = `#/`;
   };
 
   if (route.name === `board`) return <Board slug={route.slug} />;
+  if (joining.current) return <Join code={route.code} user={null} session={null} onDone={() => setTick((t) => t + 1)} />;
+  if (route.name === `join`) {
+    if (user === undefined || (user && !session)) return <LoadingScreen />;
+    return <Join code={route.code} user={user} session={session} onDone={() => setTick((t) => t + 1)} />;
+  }
   if (creating.current) return <Signup user={null} onDone={() => setTick((t) => t + 1)} />;
   if (user === undefined) return <LoadingScreen />;
   if (!user) {
@@ -94,6 +109,8 @@ function Main() {
     location.hash = `#/`;
     return <LoadingScreen />;
   }
+  if (!cid && pendingCid === undefined && waitingPath) return <LoadingScreen />;
+  if (!cid && pendingCid) return <PendingJoin user={user} cid={pendingCid} onSignOut={logout} />;
   if (!cid || !member) {
     if (session.isAdmin && !cid) return <Admin onSignOut={logout} />;
     return <Signup user={user} onDone={() => setTick((t) => t + 1)} />;
